@@ -1,0 +1,189 @@
+// Diamond Hub catalog.
+//
+// Everything the hub shows comes from this file. To add a title, add an object to the
+// matching list in CATALOG. Filters come from each category's `filters` list; an item
+// shows up under a filter when that name appears in the item's `genres`.
+
+export const BRAND = {
+  name: 'Diamond Hub',
+  company: 'Diamond Hands Development',
+  tagline: 'Games, movies, shows, learning and music from Diamond Hands Development.',
+};
+
+export const STATUS = {
+  playable: { label: 'Play now', tone: 'ok', icon: 'play' },
+  'coming-soon': { label: 'Coming soon', tone: 'warn', icon: 'clock' },
+  'in-development': { label: 'In development', tone: 'dev', icon: 'code' },
+};
+
+const SCREEN_GENRES = ['Comedy', 'Sitcom', 'Romance', 'Drama', 'Horror', 'Sci-Fi', 'Action'];
+
+export const CATEGORIES = [
+  {
+    id: 'gaming',
+    label: 'Gaming',
+    icon: 'gamepad',
+    title: 'Gaming',
+    blurb: 'Original games built by Diamond Hands Development. Playable titles open right in your browser.',
+    filters: ['Puzzle', 'RPG', 'Shooter', 'Fighting', 'Action', 'Adventure', 'Simulation', 'Strategy'],
+    statusFilter: true,
+    itemNoun: ['game', 'games'],
+    emptyTitle: 'New games are in the forge',
+    emptyText: 'Nothing here yet. Check back soon.',
+  },
+  {
+    id: 'movies',
+    label: 'Movies',
+    icon: 'film',
+    title: 'Movies',
+    blurb: 'Feature films from Diamond Hands Development.',
+    filters: SCREEN_GENRES,
+    itemNoun: ['movie', 'movies'],
+    emptyTitle: 'Movies are on the way',
+    emptyText: 'The Diamond Hub screening room is being built. Films will appear here as they premiere.',
+  },
+  {
+    id: 'shows',
+    label: 'Shows',
+    icon: 'tv',
+    title: 'Shows',
+    blurb: 'Series and episodes from Diamond Hands Development.',
+    filters: SCREEN_GENRES,
+    itemNoun: ['show', 'shows'],
+    emptyTitle: 'Shows are on the way',
+    emptyText: 'The first series are in production. New episodes will appear here as they air.',
+  },
+  {
+    id: 'education',
+    label: 'Education',
+    icon: 'cap',
+    title: 'Education',
+    blurb: 'Courses, tutorials and walkthroughs.',
+    filters: ['Coding', 'Game Dev', 'Design', 'Business', 'Fitness'],
+    itemNoun: ['course', 'courses'],
+    emptyTitle: 'Lessons are being recorded',
+    emptyText: 'Courses and tutorials will appear here as they are published.',
+  },
+  {
+    id: 'music',
+    label: 'Music',
+    icon: 'music',
+    title: 'Music',
+    blurb: 'Albums, singles and game soundtracks.',
+    filters: ['Hip-Hop', 'R&B', 'Pop', 'Electronic', 'Lo-Fi', 'Soundtracks'],
+    itemNoun: ['release', 'releases'],
+    emptyTitle: 'The first drops are coming',
+    emptyText: 'Albums, singles and soundtracks will appear here as they are released.',
+  },
+];
+
+// Games. `url` is where a playable game opens. `art` picks the cover drawn in js/art.js.
+const GAMES = [
+  {
+    id: 'the-diamond-verse',
+    title: 'The Diamond Verse',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/The-Diamond-Verse/',
+    genres: ['RPG', 'Adventure'],
+    platforms: ['Web', 'Mobile'],
+    art: 'diamondverse',
+    accent: '#7cf3ff',
+    tagline: 'Heal a Lattice of 50 realms before the Umbral Rot devours their gods.',
+    description:
+      'You are the Facetborn, reborn into the Diamondverse and chosen by the goddess Lumeria. Cross Rift Gates through 50 realms in five story arcs, purify the 33 gods the Rot has corrupted, and defend the 17 still holding out against its Heralds.',
+    highlights: [
+      '50 realms across 5 story arcs, each with its own god, people and side quest',
+      'Open-world 3D realms built from 23 biomes, with shrines, landmarks and hidden lairs',
+      '16 companions to recruit, 7 of them hidden in the wilds',
+      'Plays in the browser on phone, tablet or desktop',
+    ],
+  },
+  {
+    id: 'lumina',
+    title: 'Lumina',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Puzzle1/',
+    genres: ['Puzzle'],
+    platforms: ['Web', 'Mobile'],
+    art: 'lumina',
+    accent: '#ff7ad9',
+    tagline: 'Connect the light. Endless puzzles, every one solvable.',
+    description:
+      'A light-connecting puzzle game with endless, procedurally generated levels. Link every tile to the light and beat par while boards grow, branches multiply, and fog tiles, linked tiles and boss levels raise the stakes across eight colour worlds.',
+    highlights: [
+      'Endless generated levels, every one solvable with an exact par',
+      'Difficulty that keeps climbing: bigger boards, fog, linked tiles and bosses',
+      'Eight colour worlds with glowing visuals, particles and haptics',
+      'Quick sessions that fit anywhere',
+    ],
+  },
+  {
+    id: 'echo-life',
+    title: 'Echo Life',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Echo-Life/',
+    genres: ['Simulation'],
+    platforms: ['Web', 'Mobile'],
+    art: 'echolife',
+    accent: '#ffb27a',
+    tagline: 'Live a whole life inside a whole family tree.',
+    description:
+      'A text-based life simulator where you grow up inside an extended family: grandparents, aunts, uncles, cousins and in-laws who marry, feud, lend money, take you in and leave you inheritances. Age up year by year, choose your path, and carry the family line on after you are gone.',
+    highlights: [
+      'Generated extended family trees with shared households and inheritances',
+      '59 careers, school through grad school, plus crime, fame and politics',
+      '37 moral dilemmas, and some choices come back years later',
+      'Generational play: continue as a child, grandchild, sibling or cousin',
+    ],
+  },
+  {
+    id: 'corrupted-worlds',
+    title: 'Corrupted Worlds',
+    status: 'coming-soon',
+    url: null,
+    genres: ['Action', 'Adventure'],
+    platforms: ['TBA'],
+    art: 'corrupted',
+    accent: '#ff3b5c',
+    tagline: 'Something is breaking the worlds apart.',
+    description:
+      'The next title from Diamond Hands Development. Details are under wraps for now. Check back here for the reveal.',
+    highlights: [],
+  },
+  {
+    id: 'eidolon-front',
+    title: 'Eidolon Front',
+    status: 'in-development',
+    url: null,
+    genres: ['RPG', 'Strategy'],
+    platforms: ['Mobile'],
+    art: 'eidolon',
+    accent: '#ffd77a',
+    tagline: 'Call legends from myth and history to stand against Kronos.',
+    description:
+      'A mobile-first adventure RPG. Create your Caller, walk a ten-chapter world map, gather heroes from myth and history, and lead them in real-time battles against Kronos and his Hollow armies.',
+    highlights: [
+      'A prologue and 10 story chapters with branching dialogue',
+      'Real-time battles with six classes and 3×3 formations',
+      'Bond with heroes through dates and unlockable memory scenes',
+      'Gear, stars, faction synergies and an idle camp',
+    ],
+  },
+];
+
+// Movies, shows, education and music use the same shape:
+//   { id, title, genres: ['Drama'], year: 2027, description, url, poster: 'assets/posters/x.jpg' }
+// `poster` is optional; without it the card draws a gradient poster from the title.
+export const CATALOG = {
+  gaming: GAMES,
+  movies: [],
+  shows: [],
+  education: [],
+  music: [],
+};
+
+// Order of the rotating banner on the home page.
+export const FEATURED = ['the-diamond-verse', 'lumina', 'echo-life', 'corrupted-worlds'];
+
+export const findGame = id => GAMES.find(g => g.id === id);
+export const findCategory = id => CATEGORIES.find(c => c.id === id);

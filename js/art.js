@@ -1,0 +1,282 @@
+// Cover art for each game, drawn as SVG so it stays sharp at any size and needs no image files.
+// Every scene is 1600×900 with its focal point right of centre (x ≈ 1150), so a banner can show
+// the title on the left. Gradient and filter ids get a unique prefix per drawing.
+
+let uid = 0;
+
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const f = n => Math.round(n * 10) / 10;
+
+function stars(r, count, { w = 1600, h = 900, y0 = 0, max = 1.8, color = '#fff', op = 0.8 } = {}) {
+  let s = '';
+  for (let i = 0; i < count; i++) {
+    s += `<circle cx="${f(r() * w)}" cy="${f(y0 + r() * (h - y0))}" r="${f(r() * max + 0.4)}" fill="${color}" opacity="${f(r() * op + 0.15)}"/>`;
+  }
+  return s;
+}
+
+const sparkle = (x, y, s, color = '#fff', op = 0.9) =>
+  `<path transform="translate(${x} ${y}) scale(${s})" d="M0-30C3-6 6-3 30 0 6 3 3 6 0 30-3 6-6 3-30 0-6-3-3-6 0-30z" fill="${color}" opacity="${op}"/>`;
+
+const rhombus = (x, y, w, h, rot, fill, op) =>
+  `<polygon transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)})" points="0,${-h} ${w},0 0,${h} ${-w},0" fill="${fill}" opacity="${op}"/>`;
+
+const glowFilter = (id, sd) =>
+  `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${sd}"/></filter>`;
+
+function svg(body, defs, align) {
+  return `<svg class="art" viewBox="0 0 1600 900" preserveAspectRatio="${align} slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>${defs}</defs>${body}</svg>`;
+}
+
+// ── The Diamond Verse: a great faceted gem inside a rift gate, over a glowing lattice floor ──
+function diamondverse(p, align) {
+  const r = rng(7);
+  const cx = 1150;
+  let lattice = '';
+  for (let i = -12; i <= 12; i++) lattice += `<line x1="${cx}" y1="600" x2="${cx + i * 140}" y2="900"/>`;
+  [640, 690, 760, 850].forEach(y => (lattice += `<line x1="0" y1="${y}" x2="1600" y2="${y}"/>`));
+  let shards = '';
+  for (let i = 0; i < 16; i++) {
+    const a = r() * Math.PI * 2, d = 330 + r() * 260;
+    shards += rhombus(cx + Math.cos(a) * d, 440 + Math.sin(a) * d * 0.6, 6 + r() * 10, 14 + r() * 22, r() * 60 - 30, r() > 0.5 ? '#9ff8ff' : '#d9a8ff', f(0.35 + r() * 0.5));
+  }
+  const defs = `
+    <linearGradient id="${p}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07041c"/><stop offset=".5" stop-color="#1a0c4c"/><stop offset="1" stop-color="#0a1d55"/></linearGradient>
+    <radialGradient id="${p}glow"><stop offset="0" stop-color="#7cf3ff" stop-opacity=".55"/><stop offset=".45" stop-color="#8f7bff" stop-opacity=".22"/><stop offset="1" stop-color="#8f7bff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${p}gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fdff"/><stop offset=".3" stop-color="#7cf3ff"/><stop offset=".65" stop-color="#9b82ff"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient>
+    <linearGradient id="${p}floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cf3ff" stop-opacity="0"/><stop offset="1" stop-color="#7cf3ff" stop-opacity=".35"/></linearGradient>
+    ${glowFilter(`${p}blur`, 18)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    ${stars(r, 140, { op: 0.7 })}
+    <circle cx="${cx}" cy="450" r="520" fill="url(#${p}glow)"/>
+    <g stroke="url(#${p}floor)" stroke-width="1.5" opacity=".8">${lattice}</g>
+    <circle cx="${cx}" cy="450" r="330" fill="none" stroke="#7cf3ff" stroke-width="6" opacity=".5" filter="url(#${p}blur)"/>
+    <circle cx="${cx}" cy="450" r="330" fill="none" stroke="#bffaff" stroke-width="2" opacity=".55"/>
+    <ellipse cx="${cx}" cy="460" rx="430" ry="110" fill="none" stroke="#ff7ad9" stroke-width="2" opacity=".45" transform="rotate(-14 ${cx} 460)"/>
+    ${shards}
+    <g transform="translate(${cx} 0)">
+      <polygon points="-110,300 110,300 190,400 -190,400" fill="url(#${p}gem)"/>
+      <polygon points="-190,400 190,400 0,690" fill="url(#${p}gem)" opacity=".92"/>
+      <polygon points="-110,300 -50,400 -190,400" fill="#fff" opacity=".28"/>
+      <polygon points="0,300 -50,400 50,400" fill="#fff" opacity=".4"/>
+      <polygon points="110,300 50,400 190,400" fill="#fff" opacity=".12"/>
+      <polygon points="-50,400 50,400 0,690" fill="#fff" opacity=".22"/>
+      <polygon points="50,400 190,400 0,690" fill="#3a1a7a" opacity=".3"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linejoin="round">
+        <polygon points="-110,300 110,300 190,400 0,690 -190,400"/>
+        <path d="M-190 400h380M-110 300l60 100 50-100 50 100 60-100M-50 400 0 690 50 400M-120 400 0 690 120 400"/>
+      </g>
+    </g>
+    ${sparkle(cx - 120, 300, 1.4)}${sparkle(cx + 205, 395, 0.9)}${sparkle(cx + 40, 640, 0.7, '#9ff8ff')}
+    ${sparkle(760, 210, 0.5, '#ff9be4', 0.7)}${sparkle(1480, 180, 0.6, '#9ff8ff', 0.7)}`;
+  return svg(body, defs, align);
+}
+
+// ── Echo Life: a sunset over still water, echo ripples, and a family tree drawn in the stars ──
+function echolife(p, align) {
+  const r = rng(21);
+  const cx = 1150, hy = 640;
+  let ripples = '';
+  for (let i = 1; i <= 9; i++) {
+    const rx = 70 + i * 85;
+    ripples += `<ellipse cx="${cx}" cy="${hy + 70}" rx="${rx}" ry="${f(rx * 0.11)}" fill="none" stroke="#ffd9b0" stroke-width="${f(2.6 - i * 0.2)}" opacity="${f(0.7 - i * 0.065)}"/>`;
+  }
+  let shine = '';
+  for (let i = 0; i < 9; i++) {
+    const y = hy + 12 + i * 18, w = 150 - i * 12 + r() * 30;
+    shine += `<rect x="${f(cx - w / 2)}" y="${y}" width="${f(w)}" height="4" rx="2" fill="#ffd39a" opacity="${f(0.55 - i * 0.05)}"/>`;
+  }
+  const N = { gg1: [930, 110], gg2: [1080, 110], gg3: [1220, 110], gg4: [1370, 110], p1: [1005, 205], p2: [1295, 205], au: [850, 205], un: [1450, 205], me: [cx, 300], c1: [905, 300], c2: [1400, 300] };
+  const E = [['gg1', 'p1'], ['gg2', 'p1'], ['gg3', 'p2'], ['gg4', 'p2'], ['p1', 'me'], ['p2', 'me'], ['gg1', 'au'], ['gg2', 'au'], ['gg3', 'un'], ['gg4', 'un'], ['au', 'c1'], ['un', 'c2']];
+  const tree =
+    E.map(([a, b]) => `<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}"/>`).join('');
+  const nodes = Object.entries(N)
+    .map(([k, [x, y]]) => `<circle cx="${x}" cy="${y}" r="${k === 'me' ? 11 : 7}" fill="#fff4e4"/>`)
+    .join('');
+  const defs = `
+    <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a2c"/><stop offset=".38" stop-color="#4a1d5c"/><stop offset=".72" stop-color="#b8466f"/><stop offset="1" stop-color="#ffa56c"/></linearGradient>
+    <linearGradient id="${p}sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b2a55"/><stop offset=".4" stop-color="#2f1236"/><stop offset="1" stop-color="#0f0613"/></linearGradient>
+    <radialGradient id="${p}sun"><stop offset="0" stop-color="#fff4d2"/><stop offset=".55" stop-color="#ffbe72"/><stop offset="1" stop-color="#ff7a59"/></radialGradient>
+    <radialGradient id="${p}halo"><stop offset="0" stop-color="#ffcf8f" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient>
+    <clipPath id="${p}clip"><rect width="1600" height="${hy}"/></clipPath>
+    ${glowFilter(`${p}blur`, 6)}`;
+  const body = `
+    <rect width="1600" height="${hy}" fill="url(#${p}sky)"/>
+    ${stars(r, 70, { h: 380, max: 1.4, op: 0.6 })}
+    <circle cx="${cx}" cy="${hy - 30}" r="420" fill="url(#${p}halo)"/>
+    <g clip-path="url(#${p}clip)"><circle cx="${cx}" cy="${hy - 20}" r="150" fill="url(#${p}sun)"/></g>
+    <path d="M0 ${hy} C 160 575 330 590 470 ${hy - 18} S 680 600 800 ${hy} Z" fill="#2a0f33" opacity=".85"/>
+    <path d="M1380 ${hy} C 1450 600 1530 590 1600 600 V ${hy} Z" fill="#2a0f33" opacity=".85"/>
+    <rect y="${hy}" width="1600" height="${900 - hy}" fill="url(#${p}sea)"/>
+    ${shine}
+    ${ripples}
+    <g stroke="#ffe6c7" stroke-width="2" opacity=".5">${tree}</g>
+    <g filter="url(#${p}blur)" opacity=".9">${nodes}</g>
+    <g>${nodes}</g>`;
+  return svg(body, defs, align);
+}
+
+// ── Lumina: a grid of tiles with light flowing along three coloured paths ──
+function lumina(p, align) {
+  const r = rng(5);
+  const gx = i => 790 + i * 120, gy = j => 210 + j * 120;
+  let grid = '';
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 5; j++) grid += `<rect x="${gx(i) - 46}" y="${gy(j) - 46}" width="92" height="92" rx="18" fill="#0d2440" stroke="#1d4470" stroke-width="2" opacity=".75"/>`;
+  const paths = [
+    { c: '#5ef2ff', pts: [[0, 2], [1, 2], [2, 2], [2, 1], [3, 1], [4, 1], [4, 0], [5, 0]] },
+    { c: '#ff5ed2', pts: [[2, 2], [2, 3], [3, 3], [4, 3], [4, 4], [5, 4], [6, 4]] },
+    { c: '#ffd35e', pts: [[4, 1], [5, 1], [5, 2], [6, 2], [6, 3]] },
+    { c: '#7dff9e', pts: [[2, 3], [1, 3], [1, 4], [0, 4]] },
+  ];
+  const line = (pts, c, w, extra = '') =>
+    `<polyline points="${pts.map(([i, j]) => `${gx(i)},${gy(j)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  const glow = paths.map(q => line(q.pts, q.c, 26, `filter="url(#${p}blur)" opacity=".85"`)).join('');
+  const core = paths.map(q => line(q.pts, q.c, 9)).join('') + paths.map(q => line(q.pts, '#fff', 3, 'opacity=".8"')).join('');
+  const dots = paths
+    .flatMap(q => q.pts.map(([i, j]) => `<circle cx="${gx(i)}" cy="${gy(j)}" r="13" fill="${q.c}"/><circle cx="${gx(i)}" cy="${gy(j)}" r="5" fill="#fff"/>`))
+    .join('');
+  let motes = '';
+  for (let i = 0; i < 40; i++) motes += `<circle cx="${f(650 + r() * 950)}" cy="${f(r() * 900)}" r="${f(1 + r() * 3)}" fill="${['#5ef2ff', '#ff5ed2', '#ffd35e'][i % 3]}" opacity="${f(0.2 + r() * 0.5)}"/>`;
+  const defs = `
+    <radialGradient id="${p}bg" cx=".72" cy=".5" r=".75"><stop offset="0" stop-color="#0d2d52"/><stop offset=".55" stop-color="#051326"/><stop offset="1" stop-color="#02060e"/></radialGradient>
+    <radialGradient id="${p}src"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9ff8ff"/><stop offset="1" stop-color="#5ef2ff" stop-opacity="0"/></radialGradient>
+    ${glowFilter(`${p}blur`, 12)}
+    ${glowFilter(`${p}big`, 60)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    <circle cx="980" cy="330" r="190" fill="#5ef2ff" opacity=".18" filter="url(#${p}big)"/>
+    <circle cx="1340" cy="640" r="210" fill="#ff5ed2" opacity=".16" filter="url(#${p}big)"/>
+    ${grid}
+    ${motes}
+    ${glow}${core}${dots}
+    <circle cx="${gx(0)}" cy="${gy(2)}" r="90" fill="url(#${p}src)"/>
+    <circle cx="${gx(0)}" cy="${gy(2)}" r="26" fill="#fff"/>
+    ${sparkle(gx(0), gy(2), 1.6, '#fff', 0.95)}`;
+  return svg(body, defs, align);
+}
+
+// ── Corrupted Worlds: a cracked red planet, glitching apart ──
+function corrupted(p, align) {
+  const r = rng(13);
+  const cx = 1150, cy = 450, R = 250;
+  const crack = (pts, w) => `<polyline points="${pts.map(([x, y]) => `${cx + x},${cy + y}`).join(' ')}" fill="none" stroke="#ff3b5c" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const cracks = [
+    [[[-240, -60], [-150, -40], [-90, -90], [-20, -60], [40, -120], [110, -100], [200, -170]], 5],
+    [[[-20, -60], [10, 10], [-40, 80], [10, 150], [-10, 240]], 4],
+    [[[10, 10], [90, 30], [150, 100], [240, 80]], 4],
+    [[[-150, -40], [-170, 40], [-230, 90]], 3],
+    [[[90, 30], [100, -30], [170, -40]], 3],
+    [[[-40, 80], [-120, 130], [-150, 200]], 3],
+  ];
+  const crackSvg = cracks.map(([pts, w]) => crack(pts, w)).join('');
+  let glitch = '';
+  for (let i = 0; i < 22; i++) {
+    const y = f(r() * 900), h = f(2 + r() * 16), x = f(r() * 1300), w = f(120 + r() * 600);
+    glitch += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i % 2 ? '#ff2d55' : '#2de2ff'}" opacity="${f(0.06 + r() * 0.16)}"/>`;
+  }
+  let debris = '';
+  for (let i = 0; i < 14; i++) {
+    const a = -0.9 + r() * 1.8, d = R + 30 + r() * 220;
+    debris += rhombus(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 5 + r() * 12, 8 + r() * 18, r() * 90, i % 3 ? '#3a0a14' : '#ff3b5c', f(0.5 + r() * 0.5));
+  }
+  const defs = `
+    <radialGradient id="${p}bg" cx=".72" cy=".5" r=".7"><stop offset="0" stop-color="#3d0712"/><stop offset=".5" stop-color="#14030a"/><stop offset="1" stop-color="#050104"/></radialGradient>
+    <radialGradient id="${p}planet" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#6e1222"/><stop offset=".55" stop-color="#22050c"/><stop offset="1" stop-color="#080103"/></radialGradient>
+    <clipPath id="${p}clip"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>
+    <pattern id="${p}scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#fff" opacity=".05"/></pattern>
+    ${glowFilter(`${p}blur`, 10)}
+    ${glowFilter(`${p}big`, 40)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    ${stars(r, 60, { max: 1.3, op: 0.45, color: '#ffb3c0' })}
+    <circle cx="${cx}" cy="${cy}" r="${R + 30}" fill="#ff2d55" opacity=".35" filter="url(#${p}big)"/>
+    <circle cx="${cx + 10}" cy="${cy}" r="${R}" fill="none" stroke="#2de2ff" stroke-width="3" opacity=".35"/>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${p}planet)"/>
+    <g clip-path="url(#${p}clip)"><g filter="url(#${p}blur)" opacity=".9">${crackSvg}</g>${crackSvg}</g>
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ff3b5c" stroke-width="3" opacity=".7"/>
+    ${debris}
+    ${glitch}
+    <rect width="1600" height="900" fill="url(#${p}scan)"/>`;
+  return svg(body, defs, align);
+}
+
+// ── Eidolon Front: a golden halo and sigil between temple columns ──
+function eidolon(p, align) {
+  const r = rng(9);
+  const cx = 1150, cy = 400;
+  let rays = '';
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2, b = a + 0.05;
+    rays += `<polygon points="${cx},${cy} ${f(cx + Math.cos(a) * 900)},${f(cy + Math.sin(a) * 900)} ${f(cx + Math.cos(b) * 900)},${f(cy + Math.sin(b) * 900)}"/>`;
+  }
+  const sq = (rad, rot) => {
+    const pts = [0, 1, 2, 3].map(k => {
+      const a = rot + (k * Math.PI) / 2;
+      return `${f(cx + Math.cos(a) * rad)},${f(cy + Math.sin(a) * rad)}`;
+    });
+    return `<polygon points="${pts.join(' ')}"/>`;
+  };
+  let studs = '';
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    studs += `<circle cx="${f(cx + Math.cos(a) * 190)}" cy="${f(cy + Math.sin(a) * 190)}" r="7" fill="#ffd77a"/>`;
+  }
+  const column = (x, w, top, op) => `
+    <g opacity="${op}">
+      <rect x="${x - w * 0.62}" y="${top}" width="${w * 1.24}" height="26" rx="4" fill="#0b1029"/>
+      <rect x="${x - w / 2}" y="${top + 26}" width="${w}" height="${740 - top - 26}" fill="#0b1029"/>
+      <path d="M${x - w / 4} ${top + 30}V740M${x} ${top + 30}V740M${x + w / 4} ${top + 30}V740" stroke="#1d2650" stroke-width="3"/>
+      <rect x="${x - w * 0.62}" y="740" width="${w * 1.24}" height="24" rx="4" fill="#0b1029"/>
+      <rect x="${x - w / 2}" y="${top + 26}" width="2.5" height="${740 - top - 26}" fill="#ffd77a" opacity=".35"/>
+    </g>`;
+  let embers = '';
+  for (let i = 0; i < 46; i++) embers += `<circle cx="${f(650 + r() * 950)}" cy="${f(200 + r() * 650)}" r="${f(1 + r() * 2.6)}" fill="#ffcf6b" opacity="${f(0.2 + r() * 0.7)}"/>`;
+  const defs = `
+    <linearGradient id="${p}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050816"/><stop offset=".6" stop-color="#121b46"/><stop offset="1" stop-color="#2a1b3d"/></linearGradient>
+    <radialGradient id="${p}halo"><stop offset="0" stop-color="#fff1c4"/><stop offset=".35" stop-color="#ffd27a" stop-opacity=".85"/><stop offset=".7" stop-color="#f5a84a" stop-opacity=".25"/><stop offset="1" stop-color="#f5a84a" stop-opacity="0"/></radialGradient>
+    ${glowFilter(`${p}blur`, 8)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    ${stars(r, 90, { h: 500, max: 1.4, op: 0.6 })}
+    <g fill="#ffd77a" opacity=".07">${rays}</g>
+    <circle cx="${cx}" cy="${cy}" r="330" fill="url(#${p}halo)"/>
+    <g fill="none" stroke="#ffd77a" stroke-width="2.5">
+      <circle cx="${cx}" cy="${cy}" r="190" opacity=".7"/>
+      <circle cx="${cx}" cy="${cy}" r="225" opacity=".35" stroke-dasharray="4 12"/>
+      <g opacity=".55">${sq(160, Math.PI / 4)}${sq(160, 0)}</g>
+    </g>
+    ${studs}
+    ${column(800, 92, 260, 1)}${column(1500, 92, 260, 1)}${column(930, 64, 380, 0.85)}${column(1370, 64, 380, 0.85)}
+    <rect y="764" width="1600" height="136" fill="#070a1c"/>
+    <rect y="764" width="1600" height="3" fill="#ffd77a" opacity=".25"/>
+    ${embers}`;
+  return svg(body, defs, align);
+}
+
+const SCENES = { diamondverse, echolife, lumina, corrupted, eidolon };
+
+export function gameArt(game, align = 'xMidYMid') {
+  const draw = SCENES[game.art];
+  return draw ? draw(`a${++uid}`, align) : posterArt(game.title, align);
+}
+
+// Fallback / media posters: a soft gradient keyed off the title.
+export function posterArt(title, align = 'xMidYMid') {
+  let h = 0;
+  for (const ch of String(title)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const hue = h % 360, p = `a${++uid}`;
+  const defs = `<linearGradient id="${p}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% 22%)"/><stop offset="1" stop-color="hsl(${(hue + 60) % 360} 70% 12%)"/></linearGradient>`;
+  const body = `<rect width="1600" height="900" fill="url(#${p}g)"/><circle cx="1150" cy="300" r="420" fill="hsl(${(hue + 30) % 360} 90% 60%)" opacity=".18"/>`;
+  return svg(body, defs, align);
+}
