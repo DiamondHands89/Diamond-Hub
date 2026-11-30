@@ -1,6 +1,6 @@
 // Diamond Hub service worker: makes the hub installable and lets it open offline.
 // Bump VERSION whenever you deploy so visitors pick up the new files.
-const VERSION = 'diamond-hub-v3';
+const VERSION = 'diamond-hub-v4';
 
 const SHELL = [
   './',
@@ -26,7 +26,12 @@ const SHELL = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache, so a new version never stores old files.
+  event.waitUntil(
+    caches.open(VERSION)
+      .then(cache => cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', event => {
@@ -57,19 +62,16 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Everything else: serve from cache, refresh in the background.
+  // Everything else: network first (always the latest version), cached copy only when offline.
   event.respondWith(
-    caches.match(request).then(cached => {
-      const fresh = fetch(request)
-        .then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(VERSION).then(c => c.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fresh;
-    }),
+    fetch(request, { cache: 'no-cache' })
+      .then(res => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then(c => c.put(request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(request)),
   );
 });
