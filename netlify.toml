@@ -1,0 +1,22 @@
+# Netlify settings for Diamond Hub. No build step: the site is published as-is.
+[build]
+  publish = "."
+  command = ""
+
+# The service worker and manifest must never be cached, so a new deploy reaches visitors right away.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/manifest+json"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
