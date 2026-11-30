@@ -1,4 +1,4 @@
-// Facet, the Diamond Hub AI tutor: server side.
+// Agent Diamond Hands, the Diamond Hub AI tutor: server side.
 //
 // Netlify runs this file at /api/tutor. It receives the student's conversation plus the lesson
 // they are on, asks Claude, and streams the answer back as plain text.
@@ -16,7 +16,7 @@ const MODEL = 'claude-opus-5-5';
 const MAX_TURNS = 16;
 const MAX_CHARS = 1500;
 
-const SYSTEM = `You are Facet, the AI tutor inside Diamond Hub Education, an online school by Diamond Hands Development used by students from kindergarten through grade 12.
+const SYSTEM = `You are Agent Diamond Hands, the AI tutor inside Diamond Hub Education, an online school by Diamond Hands Development used by students from kindergarten through grade 12.
 
 How you teach:
 - Match the student's grade level. For young students use short sentences and simple words; for high school students be precise and complete.

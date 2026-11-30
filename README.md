@@ -59,7 +59,8 @@ week 8 and a final after week 16 (18 weeks). Students get:
 - **A running grade**: quizzes 30%, assignments 30%, unit tests 20%, exams 20%.
 - **A read-aloud instructor**: "Listen" reads any lesson aloud with the device's built-in voices,
   highlighting each paragraph, with speed and voice controls.
-- **Facet, the AI tutor**: a chat panel on every education page that knows which lesson is open.
+- **Ask Agent Diamond Hands**: an AI tutor chat on every education page that knows which lesson is open. It's a Diamond Pass feature and is switched off during quizzes and tests.
+- **Exam mode**: quizzes and tests open full screen. Leaving full screen, switching windows or apps, or locking the phone ends the attempt and submits the answers given so far.
 - **Graduation requirements** page mapping courses to a typical U.S. diploma.
 
 Progress is saved in the student's browser only; there are no accounts yet.
@@ -148,7 +149,7 @@ js/edu/catalog.js      every course, its syllabus, and graduation requirements
 js/edu/views.js        education pages: catalog, course, lesson, quiz, assignment, test
 js/edu/content/        fully written courses (lessons, quizzes, assignments, tests)
 js/edu/voice.js        the read-aloud instructor
-js/edu/tutor.js        Facet, the AI tutor (chat panel and offline mode)
+js/edu/tutor.js        Agent Diamond Hands, the AI tutor (chat panel and offline mode)
 js/edu/progress.js     progress and grades, saved in the browser
 netlify/functions/     the AI tutor's server function (Netlify)
 css/education.css      education styling

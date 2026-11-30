@@ -1,15 +1,19 @@
-// Facet, the Diamond Hub AI tutor.
+// Agent Diamond Hands, the Diamond Hub AI tutor ("Ask Agent Diamond Hands").
+// A Diamond Pass feature, and switched off while a quiz or test is running.
 //
 // Online: questions go to TUTOR.endpoint (netlify/functions/tutor.mjs), which asks Claude and
 // streams the answer back. The page sends the course, the lesson and an excerpt of the lesson so
 // answers stay on topic. The API key lives only on the server.
-// Offline (GitHub Pages, or no endpoint): Facet answers from the lesson itself: it finds the
+// Offline (GitHub Pages, or no endpoint): the tutor answers from the lesson itself: it finds the
 // passages that best match the question, and can quiz the student from the lesson's questions.
 
 import { icon, logoMark } from '../icons.js';
+import { Pass } from '../pass.js';
+
+let locked = false; // true while a quiz or test is in progress
 
 export const TUTOR = {
-  name: 'Facet',
+  name: 'Agent Diamond Hands',
   // GitHub Pages can't run server code, so the tutor runs offline there.
   endpoint: /github\.io$/.test(location.hostname) || location.protocol === 'file:' ? '' : '/api/tutor',
 };
@@ -88,13 +92,25 @@ export function mountTutor() {
   renderWelcome();
 }
 
+let wanted = false;
 export function showTutor(show) {
   if (!launcher) return;
-  launcher.hidden = !show;
+  wanted = show;
+  launcher.hidden = !show || locked;
   if (!show) toggle(false);
 }
 
+// Quizzes and tests call this to hide the tutor for their whole duration.
+export function lockTutor(on) {
+  locked = on;
+  if (!launcher) return;
+  if (on) toggle(false);
+  launcher.hidden = !wanted || on;
+}
+
 function toggle(open) {
+  if (open && locked) return;
+  if (open) renderGate();
   panel.hidden = !open;
   launcher.setAttribute('aria-expanded', String(open));
   document.body.classList.toggle('tutor-open', open);
@@ -102,8 +118,9 @@ function toggle(open) {
 }
 
 export function openTutor(prompt) {
+  if (locked) return;
   toggle(true);
-  if (prompt) send(prompt);
+  if (prompt && Pass.active()) send(prompt);
 }
 
 function renderWelcome() {
@@ -126,7 +143,29 @@ function add(role, html) {
   return el;
 }
 
+// Non-members see an upgrade card instead of the chat.
+function renderGate() {
+  const member = Pass.active();
+  panel.classList.toggle('is-gated', !member);
+  let gate = panel.querySelector('[data-gate]');
+  if (member) { gate?.remove(); return; }
+  if (!gate) {
+    gate = document.createElement('div');
+    gate.className = 'tutor__gate';
+    gate.dataset.gate = '';
+    panel.querySelector('.tutor__head').after(gate);
+  }
+  gate.innerHTML = `
+    <span class="tutor__gate-icon">${icon('lock', 26)}</span>
+    <h3>Ask Agent Diamond Hands is a Diamond Pass feature</h3>
+    <p>Get a personal AI tutor on every lesson: explanations at your level, hints on assignments and practice quizzes, plus no ads anywhere on Diamond Hub.</p>
+    <a class="btn btn--prism btn--block" href="#/pass">See Diamond Pass plans</a>`;
+  gate.querySelector('a').addEventListener('click', () => toggle(false));
+}
+document.addEventListener('passchange', () => { if (panel && !panel.hidden) renderGate(); });
+
 async function send(raw) {
+  if (!Pass.active() || locked) return;
   const text = String(raw || '').trim().slice(0, 1500);
   if (!text || busy) return;
   input.value = '';

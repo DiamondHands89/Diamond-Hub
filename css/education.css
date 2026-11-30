@@ -398,3 +398,28 @@ pre code { background: none; padding: 0; font-size: inherit; }
   .tutor-launch { width: 54px; height: 54px; padding: 0; justify-content: center; }
   .tutor-launch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* ───────── exam mode (quizzes and tests) ───────── */
+
+.exam-rules { display: grid; gap: 6px; margin: 4px 0 16px; padding-left: 20px; list-style: disc; font-size: 14.5px; color: var(--muted); }
+.exam-rules b { color: var(--text); }
+.quiz-intro { margin-top: 14px; }
+.exam-surface:fullscreen {
+  overflow-y: auto; padding: 32px max(16px, calc((100vw - 860px) / 2)) 48px;
+  background: var(--bg); color: var(--text);
+}
+.exam-surface::backdrop { background: var(--bg); }
+.in-exam .tabbar, .in-exam .tutor-launch { display: none !important; }
+.exam-left {
+  display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; padding: 12px 14px; border-radius: 12px;
+  background: rgba(255, 92, 122, 0.1); border: 1px solid rgba(255, 92, 122, 0.4); color: #ffd3dc; font-size: 14.5px;
+}
+.exam-left .icon { color: var(--danger); margin-top: 2px; }
+[data-quiz-after]:not(:empty) { margin-top: 14px; }
+
+/* Ask Agent Diamond Hands is a Diamond Pass feature */
+.tutor.is-gated .tutor__log, .tutor.is-gated .tutor__chips, .tutor.is-gated .tutor__form { display: none; }
+.tutor__gate { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+.tutor__gate-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--prism); color: #0b0c1c; }
+.tutor__gate h3 { font-size: 18px; }
+.tutor__gate p { color: var(--muted); font-size: 14.5px; }

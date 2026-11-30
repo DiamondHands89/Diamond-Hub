@@ -28,6 +28,7 @@ export const PLANS = [
 
 export const PERKS = [
   ['ban', 'No ads anywhere on Diamond Hub'],
+  ['chat', 'Ask Agent Diamond Hands: your AI tutor on every lesson'],
   ['sparkle', 'A Diamond Pass badge on your hub'],
   ['heart', 'Directly supports new games, shows and music'],
   ['check', 'Cancel anytime'],

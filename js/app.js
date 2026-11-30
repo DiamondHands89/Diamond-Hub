@@ -596,7 +596,7 @@ function viewPass(params) {
 
         <section class="section faq" id="faq" aria-labelledby="faq-h">
           <h2 class="section__title" id="faq-h">Questions</h2>
-          <details><summary>What does Diamond Pass remove?</summary><p>Every ad slot on Diamond Hub: banners, in-feed ads and sidebar ads on every page and in every category.</p></details>
+          <details><summary>What does Diamond Pass remove?</summary><p>Every ad slot on Diamond Hub: banners, in-feed ads and sidebar ads on every page and in every category. It also unlocks Ask Agent Diamond Hands, the AI tutor in Education.</p></details>
           <details><summary>Does it remove ads inside the games?</summary><p>Diamond Pass covers Diamond Hub itself. Games open on their own sites, and some show their own ads. Ad-free play inside each game will come as games link up with your Diamond Hub membership.</p></details>
           <details><summary>Can I cancel?</summary><p>Yes, anytime. You keep the Pass until the end of the period you paid for.</p></details>
           <details><summary>Is everything still free without the Pass?</summary><p>Yes. The free plan includes everything on Diamond Hub, with ads.</p></details>

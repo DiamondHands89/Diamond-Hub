@@ -4,7 +4,7 @@
 import { LEVELS, SUBJECTS, COURSES, REQUIREMENTS, findCourse, courseItems, gradeLabel, isElective } from './catalog.js';
 import { Progress, courseCompletion, courseGrade, letter } from './progress.js';
 import { narratorBar, mountNarrator } from './voice.js';
-import { setTutorContext, openTutor, TUTOR } from './tutor.js';
+import { setTutorContext, openTutor, lockTutor, TUTOR } from './tutor.js';
 import { icon } from '../icons.js';
 import { adSlot } from '../ads.js';
 
@@ -114,7 +114,7 @@ export function viewEducation(params) {
           <li>${icon('book', 20)}<span><b>18-week courses</b>16 lessons, unit tests, midterm and final</span></li>
           <li>${icon('pencil', 20)}<span><b>Practice that counts</b>Quizzes, assignments and a running grade</span></li>
           <li>${icon('volume', 20)}<span><b>Read-aloud instructor</b>Every lesson can be read to you</span></li>
-          <li>${icon('chat', 20)}<span><b>AI tutor</b>${TUTOR.name} answers questions on any lesson</span></li>
+          <li>${icon('chat', 20)}<span><b>Ask ${TUTOR.name}</b>An AI tutor on every lesson, with Diamond Pass</span></li>
         </ul>
         <a class="req-banner" href="#/education/requirements">
           ${icon('award', 26)}
@@ -241,7 +241,7 @@ export function viewCourse(id) {
             <p>${depthNote}</p>
             <ul class="side-list">
               <li>${icon('volume', 18)}Press <b>Listen</b> on any lesson to have it read aloud.</li>
-              <li>${icon('chat', 18)}Ask <b>${TUTOR.name}</b> for help any time.</li>
+              <li>${icon('chat', 18)}<b>Ask ${TUTOR.name}</b> for help (Diamond Pass), except during quizzes and tests.</li>
               <li>${icon('pencil', 18)}Quizzes 30%, assignments 30%, unit tests 20%, exams 20%.</li>
             </ul>
             ${pct ? '<button type="button" class="btn btn--glass btn--sm" data-reset>Reset my progress</button>' : ''}
@@ -314,7 +314,7 @@ function lessonView(c, item, lesson, { head, pager, unitTitle, base }) {
           ${vocab}
         </article>
         ${lesson.tryIt ? `<section class="block"><h2 class="block__title">${icon('code', 20)}Try it</h2><p class="block__sub">Edit the code and watch the preview update.</p>${editorHtml('try', lesson.tryIt)}</section>` : ''}
-        ${quiz.length ? `<section class="block" id="quiz"><h2 class="block__title">${icon('list', 20)}Lesson quiz</h2><p class="block__sub">${quiz.length} questions${r?.total ? ` · best score ${r.score}/${r.total}` : ''}</p>${quizHtml(quiz, 'lesson')}</section>` : ''}
+        ${quiz.length ? `<section class="block" id="quiz"><h2 class="block__title">${icon('list', 20)}Lesson quiz</h2><p class="block__sub">${quiz.length} questions${r?.total ? ` · best score ${r.score}/${r.total}` : ''}</p><div class="quiz-intro" data-quiz-intro>${rulesHtml()}<button type="button" class="btn btn--primary" data-quiz-start>${icon('play', 18)}Start quiz</button></div><div class="quiz-run" data-quiz-run hidden>${quizHtml(quiz, 'lesson', { retry: false })}<div data-quiz-after></div></div></section>` : ''}
         ${lesson.assignment ? assignmentHtml(lesson.assignment, r?.assignment) : ''}
         ${!lesson.quiz?.length ? `<button type="button" class="btn btn--primary" data-complete>${icon('check', 18)}Mark lesson complete</button>` : ''}
         ${pager}
@@ -330,9 +330,21 @@ function lessonView(c, item, lesson, { head, pager, unitTitle, base }) {
       });
       if (lesson.tryIt) { const ed = mountEditor($('[data-editor="try"]', root), lesson.tryIt); cleanups.push(ed.stop); }
       if (lesson.quiz?.length) {
-        mountQuiz($('[data-quiz="lesson"]', root), quiz, (score, total) => {
+        const run = $('[data-quiz-run]', root);
+        let stopExam = null, leftReason = null;
+        const grade = mountQuiz($('[data-quiz="lesson"]', root), quiz, (score, total) => {
+          stopExam?.();
           Progress.set(c.id, item.id, { done: true, score, total });
+          $('[data-quiz-after]', root).innerHTML = `${leftReason ? leftNote(leftReason) : ''}<button type="button" class="btn btn--glass" data-retake>${icon('refresh', 18)}Retake quiz</button>`;
+          $('[data-retake]', root).addEventListener('click', () => window.dispatchEvent(new HashChangeEvent('hashchange')));
+        }, { retry: false });
+        $('[data-quiz-start]', root).addEventListener('click', () => {
+          $('[data-quiz-intro]', root).hidden = true;
+          run.hidden = false;
+          stopExam = startExam(run, reason => { leftReason = reason; grade(true); });
+          run.scrollTop = 0;
         });
+        cleanups.push(() => stopExam?.());
       }
       if (lesson.assignment) cleanups.push(mountAssignment(root, c, item, lesson.assignment));
       $('[data-complete]', root)?.addEventListener('click', e => {
@@ -382,6 +394,57 @@ function outlineLessonView(c, item, { head, pager, unitTitle, base }) {
     },
   };
 }
+
+/* ───────── exam mode ───────── */
+
+const EXAM_RULES = `<ul class="exam-rules">
+  <li>${'{{fs}}'}</li>
+  <li>The AI tutor is off until you submit.</li>
+  <li>Leaving full screen, switching to another window, tab or app, or locking your phone <b>ends the attempt</b> and submits the answers you have so far.</li>
+</ul>`;
+const isTouch = () => matchMedia('(pointer: coarse)').matches;
+const rulesHtml = () => EXAM_RULES.replace('{{fs}}', isTouch() ? 'Stay in this app until you submit.' : 'The quiz opens full screen.');
+
+// Puts `el` in full screen, hides the tutor, and calls onLeave(reason) once if the student leaves.
+// Browsers can't truly block other apps; this detects leaving and ends the attempt instead.
+function startExam(el, onLeave) {
+  let done = false, wasFull = false, blurTimer = null;
+  document.body.classList.add('in-exam');
+  lockTutor(true);
+  const leave = reason => { if (done) return; stop(); onLeave(reason); };
+  const onVisibility = () => { if (document.hidden) leave('You left the app or switched tabs'); };
+  const onFull = () => {
+    if (document.fullscreenElement) wasFull = true;
+    else if (wasFull) leave('You exited full screen');
+  };
+  // Desktop: focus moving to another window. A short grace period ignores the browser's own UI.
+  const onBlur = () => { if (!isTouch()) blurTimer = setTimeout(() => leave('You switched to another window'), 1500); };
+  const onFocus = () => clearTimeout(blurTimer);
+  const onPageHide = () => leave('You left the app');
+  document.addEventListener('visibilitychange', onVisibility);
+  document.addEventListener('fullscreenchange', onFull);
+  window.addEventListener('blur', onBlur);
+  window.addEventListener('focus', onFocus);
+  window.addEventListener('pagehide', onPageHide);
+  el.classList.add('exam-surface');
+  el.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+  function stop() {
+    if (done) return;
+    done = true;
+    clearTimeout(blurTimer);
+    document.removeEventListener('visibilitychange', onVisibility);
+    document.removeEventListener('fullscreenchange', onFull);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('focus', onFocus);
+    window.removeEventListener('pagehide', onPageHide);
+    document.body.classList.remove('in-exam');
+    lockTutor(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }
+  return stop;
+}
+
+const leftNote = reason => `<p class="exam-left">${icon('lock', 18)}<span><b>Attempt ended.</b> ${esc(reason)}, so your answers were submitted automatically.</span></p>`;
 
 /* ───────── tests and exams ───────── */
 
@@ -465,6 +528,7 @@ function testView(c, item, content, { head, pager, unitTitle, base, items }) {
           ${test.intro ? `<p class="test-intro__text">${rich(test.intro)}</p>` : ''}
           ${test.cumulative ? '<p class="test-intro__text">Questions are drawn at random from every quiz and unit test in the units it covers, so each attempt is different.</p>' : ''}
           ${seconds ? '<p class="test-intro__text">The timer starts when you press Start. When time runs out your answers are submitted automatically.</p>' : ''}
+          ${rulesHtml()}
           <button type="button" class="btn btn--prism btn--lg" data-start>${icon('play', 18)}Start${r ? ' again' : ''}</button>
         </div>
         <div class="test-run" data-run hidden>
@@ -476,8 +540,8 @@ function testView(c, item, content, { head, pager, unitTitle, base, items }) {
       </div>`,
     mount: root => {
       setTutorContext({ course: c, lesson: { id: item.id, title: item.title, unitTitle }, text: '' });
-      let timer = null;
-      const stopTimer = () => clearInterval(timer);
+      let timer = null, stopExam = null, leftReason = null;
+      const stopTimer = () => { clearInterval(timer); stopExam?.(); };
       $('[data-start]', root).addEventListener('click', () => {
         $('[data-intro]', root).hidden = true;
         $('[data-run]', root).hidden = false;
@@ -485,9 +549,9 @@ function testView(c, item, content, { head, pager, unitTitle, base, items }) {
         const grade = mountQuiz(form, test.questions, (score, total, detail) => {
           stopTimer();
           Progress.set(c.id, item.id, { done: true, score, total });
-          showResult($('[data-result]', root), score, total, detail);
+          showResult($('[data-result]', root), score, total, detail, leftReason);
         }, { requireAll: false, retry: false });
-        form.scrollIntoView({ block: 'start' });
+        stopExam = startExam($('[data-run]', root), reason => { leftReason = reason; grade(true); });
         if (seconds) {
           const end = Date.now() + seconds * 1000;
           const out = $('[data-time]', root);
@@ -506,12 +570,13 @@ function testView(c, item, content, { head, pager, unitTitle, base, items }) {
   };
 }
 
-function showResult(el, score, total, detail) {
+function showResult(el, score, total, detail, leftReason) {
   const pct = Math.round((score / total) * 100);
   const skills = Object.entries(detail.bySkill);
   el.hidden = false;
   el.innerHTML = `
     <div class="result">
+      ${leftReason ? leftNote(leftReason) : ''}
       <div class="result__score"><b>${pct}%</b><span>${score} of ${total} correct · ${letter(pct)}</span></div>
       ${skills.length > 1 ? `<div class="result__skills"><h3>By skill</h3><ul>${skills.map(([k, v]) => { const p = Math.round((v.right / v.total) * 100); return `<li><span>${esc(k)}</span><span class="bar"><i style="width:${p}%"></i></span><b>${v.right}/${v.total}</b></li>`; }).join('')}</ul></div>` : ''}
       <p class="result__note">Scroll up to review each question with its explanation.</p>
@@ -556,13 +621,13 @@ function quizHtml(questions, name, { submitLabel = 'Check answers', numbered = t
 function mountQuiz(form, questions, onGraded, { requireAll = true, retry = true } = {}) {
   const msg = $('[data-msg]', form);
   let graded = false;
-  const grade = () => {
+  const grade = (force = false) => {
     if (graded) return;
     const answers = questions.map((_, i) => {
       const el = form.querySelector(`input[name$="-${i}"]:checked`);
       return el ? +el.value : null;
     });
-    if (requireAll && answers.includes(null)) {
+    if (requireAll && !force && answers.includes(null)) {
       const missing = answers.filter(a => a === null).length;
       msg.textContent = `Answer ${missing === 1 ? 'the last question' : `all questions (${missing} left)`} first.`;
       return;
@@ -611,6 +676,7 @@ function mountQuiz(form, questions, onGraded, { requireAll = true, retry = true 
     onGraded(score, total, { answers, bySkill });
   };
   form.addEventListener('submit', e => { e.preventDefault(); grade(); });
+  // Answers can't be changed once graded, and the form scrolls inside the exam surface.
   return grade;
 }
 
