@@ -118,6 +118,25 @@ const GAMES = [
     ],
   },
   {
+    id: 'chroma-chisel',
+    title: 'Chroma Chisel',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Puzzle2/',
+    genres: ['Puzzle'],
+    platforms: ['Web', 'Mobile'],
+    art: 'chromachisel',
+    accent: '#ff7ec3',
+    tagline: 'Chip the colour, reveal the art.',
+    description:
+      'A pixel-art colouring puzzle. Send chisels into a few slots that run at the same time, and each one chips away its own colour wherever the picture touches the outside. Fill every slot with colours that are still buried and you run out of room, so pick the right chisel at the right time and fill your gallery with framed artwork.',
+    highlights: [
+      'Endless pictures in themed collections, every level proven clearable',
+      'Several chisels work at once: plan which colour to free up next',
+      'A gallery of every artwork you finish, plus mandala masterpiece levels',
+      'Glossy pixel art, a pentatonic chipping soundtrack and colour-blind symbols',
+    ],
+  },
+  {
     id: 'echo-life',
     title: 'Echo Life',
     status: 'playable',
@@ -183,7 +202,7 @@ export const CATALOG = {
 };
 
 // Order of the rotating banner on the home page.
-export const FEATURED = ['the-diamond-verse', 'lumina', 'echo-life', 'corrupted-worlds'];
+export const FEATURED = ['the-diamond-verse', 'chroma-chisel', 'lumina', 'echo-life', 'corrupted-worlds'];
 
 export const findGame = id => GAMES.find(g => g.id === id);
 export const findCategory = id => CATEGORIES.find(c => c.id === id);

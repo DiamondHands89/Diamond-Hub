@@ -166,6 +166,68 @@ function lumina(p, align) {
   return svg(body, defs, align);
 }
 
+// ── Chroma Chisel: a framed pixel-art heart, its pixels chipping off into a chisel ──
+function chromachisel(p, align) {
+  const r = rng(11);
+  const C = { R: '#ff4b5f', K: '#ff7ec3', O: '#ff9634', Y: '#ffd23c', G: '#25b862', S: '#58c1ff', P: '#9254f2' };
+  const rows = ['.RR.KK.', 'RRRKKKK', 'RRYYKKP', 'ORYYSPP', '.OGGSP.', '..GGS..', '...G...'];
+  const t = 62, x0 = 1150 - (7 * t) / 2, y0 = 460 - (7 * t) / 2;
+  // Pixels already chipped away: their spot keeps a faint stain.
+  const gone = new Set(['0,1', '1,0', '0,2', '0,3', '1,4', '2,5', '3,6']);
+  let tiles = '', stains = '';
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    const px = x0 + x * t, py = y0 + y * t;
+    if (gone.has(`${x},${y}`)) {
+      stains += `<rect x="${px + 8}" y="${py + 8}" width="${t - 16}" height="${t - 16}" rx="8" fill="${C[ch]}" opacity=".16"/>`;
+      return;
+    }
+    tiles += `<rect x="${px + 4}" y="${py + 4}" width="${t - 8}" height="${t - 8}" rx="13" fill="${C[ch]}"/><rect x="${px + 4}" y="${py + 4}" width="${t - 8}" height="${t - 8}" rx="13" fill="url(#${p}gloss)"/>`;
+  }));
+  // Chips in flight towards the chisel, with their beams.
+  const chisel = { x: 760, y: 690 };
+  let flight = '';
+  [[0, 2, 'R', 0.35], [1, 4, 'O', 0.6], [0, 3, 'O', 0.82]].forEach(([gx, gy, ch, k]) => {
+    const sx = x0 + (gx + 0.5) * t, sy = y0 + (gy + 0.5) * t;
+    const x = sx + (chisel.x - sx) * k, y = sy + (chisel.y - sy) * k - Math.sin(k * Math.PI) * 90;
+    const s = 50 * (1 - k * 0.45);
+    flight += `<line x1="${f(sx)}" y1="${f(sy)}" x2="${chisel.x}" y2="${chisel.y - 40}" stroke="${C[ch]}" stroke-width="5" opacity=".35"/>`;
+    flight += `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(k * 160)})"><rect x="${f(-s / 2)}" y="${f(-s / 2)}" width="${f(s)}" height="${f(s)}" rx="${f(s * 0.22)}" fill="${C[ch]}"/><rect x="${f(-s / 2)}" y="${f(-s / 2)}" width="${f(s)}" height="${f(s)}" rx="${f(s * 0.22)}" fill="url(#${p}gloss)"/></g>`;
+  });
+  let confetti = '';
+  for (let i = 0; i < 28; i++) {
+    const c = Object.values(C)[i % 7], s = 10 + r() * 16;
+    confetti += `<rect x="${f(640 + r() * 960)}" y="${f(r() * 900)}" width="${f(s)}" height="${f(s)}" rx="4" fill="${c}" opacity="${f(0.12 + r() * 0.3)}" transform="rotate(${f(r() * 60 - 30)} ${f(1100)} ${f(450)})"/>`;
+  }
+  const defs = `
+    <radialGradient id="${p}bg" cx=".72" cy=".5" r=".8"><stop offset="0" stop-color="#4a1d5e"/><stop offset=".55" stop-color="#1a0f2e"/><stop offset="1" stop-color="#0b0616"/></radialGradient>
+    <linearGradient id="${p}gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc8f"/><stop offset=".35" stop-color="#c9933a"/><stop offset=".65" stop-color="#f3d27d"/><stop offset="1" stop-color="#a8701f"/></linearGradient>
+    <linearGradient id="${p}gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+    <linearGradient id="${p}tool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2e3"/><stop offset=".5" stop-color="#ff7ec3"/><stop offset="1" stop-color="#c4508e"/></linearGradient>
+    ${glowFilter(`${p}blur`, 14)}
+    ${glowFilter(`${p}big`, 60)}`;
+  const frame = 7 * t + 120;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    <circle cx="1000" cy="300" r="220" fill="#ff7ec3" opacity=".2" filter="url(#${p}big)"/>
+    <circle cx="1380" cy="660" r="220" fill="#ffd23c" opacity=".14" filter="url(#${p}big)"/>
+    ${confetti}
+    <rect x="${1150 - frame / 2}" y="${460 - frame / 2 + 16}" width="${frame}" height="${frame}" rx="40" fill="#000" opacity=".45" filter="url(#${p}blur)"/>
+    <rect x="${1150 - frame / 2}" y="${460 - frame / 2}" width="${frame}" height="${frame}" rx="40" fill="url(#${p}gold)"/>
+    <rect x="${1150 - frame / 2 + 30}" y="${460 - frame / 2 + 30}" width="${frame - 60}" height="${frame - 60}" rx="16" fill="#f6efe1"/>
+    ${stains}${tiles}
+    ${flight}
+    <g transform="translate(${chisel.x} ${chisel.y})">
+      <circle r="78" fill="#000" opacity=".35"/>
+      <circle r="78" fill="none" stroke="#ff7ec3" stroke-width="7" stroke-dasharray="300 600" transform="rotate(-90)" stroke-linecap="round"/>
+      <rect x="-50" y="-50" width="100" height="100" rx="30" fill="url(#${p}tool)"/>
+      <ellipse cx="-8" cy="-28" rx="38" ry="16" fill="#fff" opacity=".35"/>
+      <text y="18" text-anchor="middle" font-family="ui-rounded, system-ui, sans-serif" font-weight="900" font-size="52" fill="#fff" stroke="#5a1d40" stroke-width="3" paint-order="stroke">12</text>
+    </g>
+    ${sparkle(1395, 175, 1.3, '#fff6d8', 0.95)}${sparkle(905, 250, 0.8, '#fff', 0.8)}${sparkle(1440, 760, 0.7, '#ffd23c', 0.8)}`;
+  return svg(body, defs, align);
+}
+
 // ── Corrupted Worlds: a cracked red planet, glitching apart ──
 function corrupted(p, align) {
   const r = rng(13);
@@ -264,7 +326,7 @@ function eidolon(p, align) {
   return svg(body, defs, align);
 }
 
-const SCENES = { diamondverse, echolife, lumina, corrupted, eidolon };
+const SCENES = { diamondverse, echolife, lumina, chromachisel, corrupted, eidolon };
 
 export function gameArt(game, align = 'xMidYMid') {
   const draw = SCENES[game.art];
