@@ -4,6 +4,8 @@
 // matching list in CATALOG. Filters come from each category's `filters` list; an item
 // shows up under a filter when that name appears in the item's `genres`.
 
+import { COURSES } from './edu/catalog.js';
+
 export const BRAND = {
   name: 'Diamond Hub',
   company: 'Diamond Hands Development',
@@ -58,8 +60,8 @@ export const CATEGORIES = [
     label: 'Education',
     icon: 'cap',
     title: 'Education',
-    blurb: 'Courses, tutorials and walkthroughs.',
-    filters: ['Coding', 'Game Dev', 'Design', 'Business', 'Fitness'],
+    blurb: 'A complete K–12 curriculum, electives and SAT & ACT prep.',
+    filters: ['English', 'Math', 'Science', 'Social Studies', 'Coding', 'Economics', 'Law', 'Health', 'Test Prep'],
     itemNoun: ['course', 'courses'],
     emptyTitle: 'Lessons are being recorded',
     emptyText: 'Courses and tutorials will appear here as they are published.',
@@ -178,7 +180,7 @@ export const CATALOG = {
   gaming: GAMES,
   movies: [],
   shows: [],
-  education: [],
+  education: COURSES, // the education pages live in js/edu/
   music: [],
 };
 

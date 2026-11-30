@@ -3,6 +3,12 @@
   publish = "."
   command = ""
 
+# The AI tutor (netlify/functions/tutor.mjs) is served at /api/tutor.
+# Add ANTHROPIC_API_KEY under Site configuration → Environment variables.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 # The service worker and manifest must never be cached, so a new deploy reaches visitors right away.
 [[headers]]
   for = "/sw.js"

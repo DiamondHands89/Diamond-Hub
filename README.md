@@ -26,7 +26,7 @@ Bump `VERSION` in `sw.js` on each deploy so returning visitors get the new files
 | **Gaming** | The Diamond Verse, Lumina and Echo Life (playable: clicking one opens its GitHub Pages site), Corrupted Worlds (coming soon) and Eidolon Front (in development). Filters: Puzzle, RPG, Shooter, Fighting, Action, Adventure, Simulation, Strategy, plus All / Play now / Coming soon. |
 | **Movies** | Empty, with the filters Comedy, Sitcom, Romance, Drama, Horror, Sci-Fi, Action. |
 | **Shows** | Empty, with the same filters as Movies. |
-| **Education** | Empty, with the filters Coding, Game Dev, Design, Business, Fitness. |
+| **Education** | 64 semester courses: a full K–12 core (English, math, science and social studies for every grade), the high school diploma requirements, electives (Web Development, U.S. Law, Anatomy and Physiology, Psychology, Business) and SAT and ACT prep. See [Education](#education) below. |
 | **Music** | Empty, with the filters Hip-Hop, R&B, Pop, Electronic, Lo-Fi, Soundtracks. |
 | **Diamond Pass** | Paid membership that turns off every ad on Diamond Hub. |
 
@@ -43,6 +43,66 @@ Everything on the hub comes from `js/data.js`.
   matching list in `CATALOG`. `poster` is an optional image path (portrait, 2:3).
 - **Change a section's filters:** edit that category's `filters` list in `CATEGORIES`.
 - **Change the home banner:** edit `FEATURED`.
+
+## Education
+
+Every course is one semester: 4 units of 4 weekly lessons, a test after each unit, a midterm after
+week 8 and a final after week 16 (18 weeks). Students get:
+
+- **Lessons** with objectives, a reading, key terms, and live code playgrounds in the coding course.
+- **Quizzes** after each lesson, graded instantly with an explanation for every answer. Choices are
+  shuffled each time.
+- **Assignments**: coding assignments are checked automatically in the browser; written
+  assignments have a rubric and can get feedback from the AI tutor.
+- **Unit tests, a midterm and a final** (the exams draw a fresh random set of questions each attempt),
+  with timed practice at real test pace for the SAT and ACT.
+- **A running grade**: quizzes 30%, assignments 30%, unit tests 20%, exams 20%.
+- **A read-aloud instructor**: "Listen" reads any lesson aloud with the device's built-in voices,
+  highlighting each paragraph, with speed and voice controls.
+- **Facet, the AI tutor**: a chat panel on every education page that knows which lesson is open.
+- **Graduation requirements** page mapping courses to a typical U.S. diploma.
+
+Progress is saved in the student's browser only; there are no accounts yet.
+
+### How much is written
+
+| Depth | Courses |
+| --- | --- |
+| **Full course**: every lesson, quiz, assignment and test | Web Development (HTML, CSS, JS), SAT Prep, ACT Prep |
+| **Unit 1 written**, rest outlined | Economics, Introduction to U.S. Law, Human Anatomy and Physiology |
+| **Syllabus set**: 16 weekly lesson titles; lessons are taught by the AI tutor until written | All other courses (K–12 core, high school requirements, Psychology, Business) |
+
+To write more, add lessons to a content file in `js/edu/content/` (copy the shape of
+`economics.js`), set `content` and `depth` on the course in `js/edu/catalog.js`, and add the file to
+`loaders` in `js/edu/views.js`.
+
+### Turning on the AI tutor
+
+The tutor's server code is `netlify/functions/tutor.mjs`. It uses Claude through the official
+Anthropic SDK, streams answers back, keeps the API key on the server, and has a system prompt built
+for students: grade-appropriate answers, hints instead of handing over graded answers, no collection
+of personal information, and a pointer to a trusted adult and the 988 lifeline if a student
+mentions being unsafe.
+
+1. Deploy the site to Netlify (GitHub Pages can't run server code).
+2. In Netlify, add the environment variable `ANTHROPIC_API_KEY` with a key from console.anthropic.com.
+3. That's it: the site calls `/api/tutor` automatically.
+
+On GitHub Pages the tutor runs in **offline mode**: it answers from the open lesson's text and can
+quiz students with the lesson's questions.
+
+### Before offering courses to schools
+
+- **Standards alignment and review**: map each course to the state standards it will be used in
+  (Common Core, NGSS, state social studies standards, CSTA for computer science) and have
+  certified teachers review the content. States and districts approve courses for credit.
+- **Student privacy**: before collecting any student data, plan for FERPA and COPPA (and state
+  student-privacy laws), and sign data-privacy agreements with districts.
+- **Accounts and teacher tools**: rostering (Clever or ClassLink), teacher dashboards and
+  gradebook sync, and LMS integration (LTI for Canvas, Schoology, Google Classroom).
+- **Accessibility**: an independent WCAG 2.1 AA audit (an accessibility conformance report, or ACR,
+  is often required in procurement).
+- **Ads**: schools generally won't accept ads shown to students; plan an ad-free school license.
 
 ## Ads: `js/ads.js`
 
@@ -84,6 +144,14 @@ js/art.js              SVG cover art for each game
 js/ads.js              ad slots (house promos or AdSense)
 js/pass.js             Diamond Pass plans and checkout
 js/icons.js            icons and the Diamond Hub logo mark
+js/edu/catalog.js      every course, its syllabus, and graduation requirements
+js/edu/views.js        education pages: catalog, course, lesson, quiz, assignment, test
+js/edu/content/        fully written courses (lessons, quizzes, assignments, tests)
+js/edu/voice.js        the read-aloud instructor
+js/edu/tutor.js        Facet, the AI tutor (chat panel and offline mode)
+js/edu/progress.js     progress and grades, saved in the browser
+netlify/functions/     the AI tutor's server function (Netlify)
+css/education.css      education styling
 sw.js                  offline support / install
 manifest.webmanifest   PWA manifest
 assets/icons/          app icons

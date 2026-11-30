@@ -3,6 +3,9 @@ import { gameArt, posterArt } from './art.js';
 import { icon, logoMark } from './icons.js';
 import { adSlot, hydrateAds } from './ads.js';
 import { Pass, PLANS, PERKS, PAYMENTS, priceLabel, perMonth, yearlySavings, findPlan } from './pass.js';
+import { findCourse } from './edu/catalog.js';
+import { courseCard, viewEducation, viewRequirements, viewCourse, viewItem } from './edu/views.js';
+import { mountTutor, showTutor } from './edu/tutor.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -194,6 +197,8 @@ function categoryTile(c) {
   if (c.id === 'gaming') {
     const live = items.filter(isPlayable).length;
     count = `${plural(items.length, c.itemNoun)} · ${live} playable`;
+  } else if (c.id === 'education') {
+    count = `${items.length} courses · K–12`;
   } else {
     count = items.length ? plural(items.length, c.itemNoun) : 'Coming soon';
   }
@@ -256,7 +261,9 @@ function viewHome() {
   const games = CATALOG.gaming;
   const playable = games.filter(isPlayable);
   const upcoming = games.filter(g => !isPlayable(g));
-  const mediaRails = CATEGORIES.filter(c => c.id !== 'gaming' && CATALOG[c.id].length)
+  const FEATURED_COURSES = ['web-development', 'sat-prep', 'act-prep', 'economics', 'us-law', 'anatomy', 'algebra-1', 'biology'];
+  const eduRail = rail({ id: 'rail-learn', title: 'Learn something new', sub: 'Full semester courses with quizzes, tests, a read-aloud instructor and an AI tutor.', items: FEATURED_COURSES.map(findCourse).filter(Boolean), render: courseCard, more: '#/education' });
+  const mediaRails = CATEGORIES.filter(c => c.id !== 'gaming' && c.id !== 'education' && CATALOG[c.id].length)
     .map(c => rail({ id: `rail-${c.id}`, title: c.label, items: CATALOG[c.id], render: mediaCard, more: `#/${c.id}` }))
     .join('');
 
@@ -282,6 +289,7 @@ function viewHome() {
 
       ${rail({ id: 'rail-soon', title: 'On the horizon', sub: 'Coming soon and in development at Diamond Hands.', items: upcoming, render: gameCard, more: '#/gaming?status=upcoming' })}
 
+      ${eduRail}
       ${mediaRails}
       ${passPromo()}
       ${upcomingCategories()}`,
@@ -687,9 +695,15 @@ function parseHash() {
   return { path: path.replace(/\/+$/, '') || '/', params: new URLSearchParams(query) };
 }
 
-function resolve(path, params) {
+async function resolve(path, params) {
   if (path === '/') return viewHome();
   if (path === '/pass') return viewPass(params);
+  if (path === '/education') return viewEducation(params);
+  if (path === '/education/requirements') return viewRequirements();
+  let e = path.match(/^\/learn\/([\w-]+)$/);
+  if (e) return viewCourse(e[1]) || viewNotFound();
+  e = path.match(/^\/learn\/([\w-]+)\/([\w-]+)$/);
+  if (e) return (await viewItem(e[1], e[2])) || viewNotFound();
   let m = path.match(/^\/game\/([\w-]+)$/);
   if (m) return viewGame(m[1]);
   m = path.match(/^\/([\w-]+)$/);
@@ -697,7 +711,9 @@ function resolve(path, params) {
   return viewNotFound();
 }
 
-function render() {
+let renderToken = 0;
+async function render() {
+  const token = ++renderToken;
   cleanup.forEach(fn => fn());
   cleanup = [];
   const sheet = $('#sheet');
@@ -709,8 +725,16 @@ function render() {
     setTimeout(() => toast('Welcome to Diamond Pass. Ads are off across Diamond Hub.'), 50);
   }
 
-  const view = resolve(path, params);
+  let view;
+  try {
+    view = await resolve(path, params);
+  } catch (err) {
+    console.error(err);
+    view = viewNotFound();
+  }
+  if (token !== renderToken) return; // a newer navigation won
   document.title = view.title;
+  showTutor(view.nav === 'education');
   main.innerHTML = view.html;
   setActiveNav(view.nav);
   if (!firstRender) {
@@ -718,7 +742,8 @@ function render() {
     main.focus({ preventScroll: true });
   }
   firstRender = false;
-  view.mount?.(main);
+  const undo = view.mount?.(main);
+  if (typeof undo === 'function') cleanup.push(undo);
   hydrateAds(main);
 }
 
@@ -726,6 +751,7 @@ function render() {
 
 renderChrome();
 updatePassChrome();
+mountTutor();
 render();
 window.addEventListener('hashchange', render);
 document.addEventListener('passchange', () => {

@@ -1,18 +1,25 @@
 // Diamond Hub service worker: makes the hub installable and lets it open offline.
 // Bump VERSION whenever you deploy so visitors pick up the new files.
-const VERSION = 'diamond-hub-v1';
+const VERSION = 'diamond-hub-v2';
 
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/styles.css',
+  'css/education.css',
   'js/app.js',
   'js/data.js',
   'js/art.js',
   'js/icons.js',
   'js/ads.js',
   'js/pass.js',
+  'js/edu/catalog.js',
+  'js/edu/views.js',
+  'js/edu/progress.js',
+  'js/edu/voice.js',
+  'js/edu/tutor.js',
+  'js/edu/author.js',
   'assets/icons/icon.svg',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
@@ -33,8 +40,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const { request } = event;
   const url = new URL(request.url);
-  // Only handle this site's own files. Ads, fonts and the games themselves go straight to the network.
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Only handle this site's own files. Ads, fonts, the games and the AI tutor go straight to the network.
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
 
   // Pages: network first so a new deploy shows up right away; fall back to the cached shell offline.
   if (request.mode === 'navigate') {

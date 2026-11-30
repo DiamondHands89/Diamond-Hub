@@ -1,0 +1,9 @@
+{
+  "name": "diamond-hub",
+  "private": true,
+  "description": "Diamond Hub by Diamond Hands Development. The site itself needs no build; this file only lists what the AI tutor's server function uses.",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  }
+}
