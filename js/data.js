@@ -25,7 +25,7 @@ export const CATEGORIES = [
     icon: 'gamepad',
     title: 'Gaming',
     blurb: 'Original games built by Diamond Hands Development. Playable titles open right in your browser.',
-    filters: ['Puzzle', 'RPG', 'Shooter', 'Fighting', 'Action', 'Adventure', 'Simulation', 'Strategy'],
+    filters: ['Learning', 'Puzzle', 'RPG', 'Shooter', 'Fighting', 'Action', 'Adventure', 'Simulation', 'Strategy'],
     statusFilter: true,
     itemNoun: ['game', 'games'],
     emptyTitle: 'New games are in the forge',
@@ -78,6 +78,9 @@ export const CATEGORIES = [
 ];
 
 // Games. `url` is where a playable game opens. `art` picks the cover drawn in js/art.js.
+// Learning games also set `educational: true` and a `subject` ('math', 'ela' or 'civics'): they earn
+// Classroom Credits (see js/classroom.js), list under the Learning filter, and open with the student's
+// Diamond Classroom profile attached.
 const GAMES = [
   {
     id: 'the-diamond-verse',
@@ -156,6 +159,111 @@ const GAMES = [
     ],
   },
   {
+    id: 'digit-dash',
+    title: 'Digit Dash',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Math-1/',
+    genres: ['Learning', 'Action'],
+    educational: true,
+    subject: 'math',
+    platforms: ['Web', 'Mobile'],
+    art: 'digitdash',
+    accent: '#ffb03b',
+    tagline: 'Beat the clock. Build the combo. Math from Kindergarten to Calculus.',
+    description:
+      'A rapid-fire math arcade. Pick your grade, then race a 60-second Sprint or survive on three lives while problems and expressions fly at you. Chain right answers into combos, light up your streak, earn Dash Coins for new looks, and bank Classroom Credits that grow exponentially with your grade level.',
+    highlights: [
+      'Kindergarten through Grade 12, from counting to derivatives',
+      'Sprint, Survival and a daily challenge, with combos, streaks and personal bests',
+      'Dash Coins unlock themes and trails; XP levels and badges track your climb',
+      'Earns Classroom Credits for Math courses',
+    ],
+  },
+  {
+    id: 'problem-pathfinder',
+    title: 'Problem Pathfinder',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Math-2/',
+    genres: ['Learning', 'Adventure'],
+    educational: true,
+    subject: 'math',
+    platforms: ['Web', 'Mobile'],
+    art: 'pathfinder',
+    accent: '#ff7a59',
+    tagline: 'Every word problem is a trail. Find your way to the answer.',
+    description:
+      'An expedition through multi-step word problems. Each trail is a set of story problems (shopping trips, road trips, science labs, business plans) that call for the math of your grade, from adding apples to modelling with quadratics. Use trail hints to break problems into steps, see a worked solution after each one, and collect badges at every summit.',
+    highlights: [
+      'Endless story problems for every grade from K to 12',
+      'Step-by-step hints and a worked solution for every problem',
+      'Trails, summits and a field journal of the problems you\'ve solved',
+      'Earns Classroom Credits for Math courses',
+    ],
+  },
+  {
+    id: 'concept-vault',
+    title: 'Concept Vault',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Math-3/',
+    genres: ['Learning', 'Puzzle'],
+    educational: true,
+    subject: 'math',
+    platforms: ['Web', 'Mobile'],
+    art: 'conceptvault',
+    accent: '#b28bff',
+    tagline: 'Crack the vault, one math concept at a time.',
+    description:
+      'A math review game. Every concept for your grade sits behind a vault door: read a quick refresher and a worked example, then crack the lock with five practice questions. Earn up to three gems per concept, unlock mixed-review vaults, and see at a glance which ideas you\'ve mastered and which need another look.',
+    highlights: [
+      '84 concepts from Kindergarten to Calculus, each with a refresher and worked example',
+      'Explanations after every answer, so mistakes turn into review',
+      'Gem ratings and a mastery map for each grade',
+      'Earns Classroom Credits for Math courses',
+    ],
+  },
+  {
+    id: 'wordsmith',
+    title: 'Wordsmith',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Vocab-1/',
+    genres: ['Learning', 'Puzzle'],
+    educational: true,
+    subject: 'ela',
+    platforms: ['Web', 'Mobile'],
+    art: 'wordsmith',
+    accent: '#ff9f43',
+    tagline: 'Forge your vocabulary, word by word.',
+    description:
+      'A vocabulary game in two modes. In Definitions, pick the right meaning of a word from four choices. In Context Clues, read a sentence or a short passage and work out what the highlighted word most likely means from the words around it. Words are matched to your grade, and every answer comes with the definition and an example.',
+    highlights: [
+      'Two modes: straight definitions and context clues in sentences and passages',
+      'Grade-matched word lists from Kindergarten to Grade 12',
+      'A word forge of every word you\'ve mastered, with streaks and ranks',
+      'Earns Classroom Credits for English Language Arts courses',
+    ],
+  },
+  {
+    id: 'we-the-players',
+    title: 'We the Players',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Civics-1/',
+    genres: ['Learning', 'Simulation'],
+    educational: true,
+    subject: 'civics',
+    platforms: ['Web', 'Mobile'],
+    art: 'wetheplayers',
+    accent: '#ff5c7a',
+    tagline: 'Explore how the United States government really works.',
+    description:
+      'An interactive tour of US civics. Explore the Constitution and the three branches as a living map, then play: trivia runs on rights, laws and history, a race to move a bill through Congress, and a checks-and-balances challenge. Difficulty follows grade level, from the basics of rules and leaders up to Supreme Court cases and constitutional law.',
+    highlights: [
+      'An explorable map of the Constitution, the branches, federalism and your rights',
+      'Trivia, How a Bill Becomes Law and Checks & Balances challenges',
+      'Four difficulty tiers matched to grade level, with explanations for every answer',
+      'Earns Classroom Credits for Social Studies, Civics and U.S. History courses',
+    ],
+  },
+  {
     id: 'corrupted-worlds',
     title: 'Corrupted Worlds',
     status: 'coming-soon',
@@ -198,11 +306,12 @@ export const CATALOG = {
   movies: [],
   shows: [],
   education: [],
+  // Learning games live in Gaming (under the Learning filter); see GAMES above.
   music: [],
 };
 
 // Order of the rotating banner on the home page.
-export const FEATURED = ['the-diamond-verse', 'chroma-chisel', 'lumina', 'echo-life', 'corrupted-worlds'];
+export const FEATURED = ['the-diamond-verse', 'digit-dash', 'chroma-chisel', 'lumina', 'we-the-players', 'echo-life', 'corrupted-worlds'];
 
 export const findGame = id => GAMES.find(g => g.id === id);
 export const findCategory = id => CATEGORIES.find(c => c.id === id);

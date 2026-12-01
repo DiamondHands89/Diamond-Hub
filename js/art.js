@@ -326,7 +326,211 @@ function eidolon(p, align) {
   return svg(body, defs, align);
 }
 
-const SCENES = { diamondverse, echolife, lumina, chromachisel, corrupted, eidolon };
+// ── Digit Dash: a streaking equation, a lightning combo meter and a stopwatch ──
+function digitdash(p, align) {
+  const r = rng(21);
+  let streaks = '';
+  for (let i = 0; i < 26; i++) {
+    const y = f(r() * 900), x = f(600 + r() * 900), w = f(120 + r() * 420);
+    streaks += `<rect x="${x}" y="${y}" width="${w}" height="${f(2 + r() * 5)}" rx="3" fill="${['#ffb03b', '#4ff0ff', '#ff5fa8'][i % 3]}" opacity="${f(0.15 + r() * 0.4)}"/>`;
+  }
+  const digits = ['7', '×', '8', '=', '56'];
+  let eq = '', x = 820;
+  digits.forEach((d, i) => {
+    const w = d.length > 1 ? 150 : d === '=' || d === '×' ? 70 : 90;
+    const c = i === 4 ? '#ffd35e' : i % 2 ? '#4ff0ff' : '#fff';
+    eq += `<text x="${x + w / 2}" y="${430 + (i % 2 ? -6 : 0)}" text-anchor="middle" font-family="Sora, system-ui, sans-serif" font-weight="800" font-size="${i === 4 ? 150 : 120}" fill="${c}" ${i === 4 ? `filter="url(#${p}glow)"` : ''}>${d}</text>`;
+    x += w + 14;
+  });
+  const meter = Array.from({ length: 8 }, (_, i) => `<rect x="${850 + i * 66}" y="560" width="54" height="34" rx="9" fill="${i < 6 ? ['#4ff0ff', '#4ff0ff', '#7ab8ff', '#a98bff', '#ff7ad9', '#ffb03b'][i] : '#20234a'}" ${i < 6 ? `opacity="${f(0.55 + i * 0.08)}"` : ''}/>`).join('');
+  const defs = `
+    <radialGradient id="${p}bg" cx=".7" cy=".45" r=".8"><stop offset="0" stop-color="#2a1a5c"/><stop offset=".55" stop-color="#110a2c"/><stop offset="1" stop-color="#06040f"/></radialGradient>
+    <linearGradient id="${p}bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffb03b"/></linearGradient>
+    ${glowFilter(`${p}glow`, 10)}${glowFilter(`${p}big`, 60)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    <circle cx="1150" cy="420" r="300" fill="#ff5fa8" opacity=".14" filter="url(#${p}big)"/>
+    <circle cx="1350" cy="250" r="200" fill="#4ff0ff" opacity=".12" filter="url(#${p}big)"/>
+    ${streaks}
+    <g transform="translate(1390 640)">
+      <circle r="120" fill="#0d0b24" stroke="#4ff0ff" stroke-width="10"/>
+      <circle r="120" fill="none" stroke="#ffb03b" stroke-width="10" stroke-dasharray="560 800" transform="rotate(-90)" stroke-linecap="round"/>
+      <rect x="-18" y="-160" width="36" height="34" rx="8" fill="#4ff0ff"/>
+      <line x1="0" y1="0" x2="58" y2="-62" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+      <circle r="12" fill="#fff"/>
+    </g>
+    ${eq}
+    ${meter}
+    <text x="850" y="640" font-family="Sora, system-ui, sans-serif" font-weight="800" font-size="40" fill="#ffd35e">COMBO ×6</text>
+    <path d="M1010 120 940 300h70l-40 150 130-200h-76l46-130z" fill="url(#${p}bolt)" filter="url(#${p}glow)" opacity=".9"/>
+    <path d="M1010 120 940 300h70l-40 150 130-200h-76l46-130z" fill="url(#${p}bolt)"/>
+    ${sparkle(1270, 200, 1.1, '#fff', 0.9)}${sparkle(780, 720, 0.7, '#4ff0ff', 0.8)}`;
+  return svg(body, defs, align);
+}
+
+// ── Problem Pathfinder: a winding trail over hills, with numbered waypoints and a compass ──
+function pathfinder(p, align) {
+  const r = rng(33);
+  const trail = 'M640 860C760 760 900 800 960 700S900 560 1040 520 1240 560 1300 460 1220 330 1330 270';
+  const pins = [[960, 700, '1'], [1040, 520, '2'], [1300, 460, '3'], [1330, 270, '★']];
+  let trees = '';
+  for (let i = 0; i < 22; i++) {
+    const x = f(650 + r() * 950), y = f(560 + r() * 300), s = f(0.6 + r() * 0.8);
+    trees += `<path transform="translate(${x} ${y}) scale(${s})" d="M0-60 26 0H-26z" fill="#0c3b34" opacity=".9"/>`;
+  }
+  let stars = '';
+  for (let i = 0; i < 40; i++) stars += `<circle cx="${f(600 + r() * 1000)}" cy="${f(r() * 300)}" r="${f(0.8 + r() * 1.8)}" fill="#fff" opacity="${f(0.2 + r() * 0.6)}"/>`;
+  const defs = `
+    <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1838"/><stop offset=".55" stop-color="#1d4a6b"/><stop offset="1" stop-color="#f3a35c"/></linearGradient>
+    <linearGradient id="${p}h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7a63"/><stop offset="1" stop-color="#0b3a30"/></linearGradient>
+    <linearGradient id="${p}h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2aa37c"/><stop offset="1" stop-color="#0f4e3c"/></linearGradient>
+    ${glowFilter(`${p}glow`, 8)}${glowFilter(`${p}big`, 50)}`;
+  const pin = ([x, y, t]) => `<g transform="translate(${x} ${y})"><path d="M0 0C-30-40-34-58-34-72a34 34 0 0 1 68 0c0 14-4 32-34 72z" fill="${t === '★' ? '#ffd35e' : '#ff7a59'}" stroke="#fff" stroke-width="4"/><text y="-60" text-anchor="middle" font-family="Sora, system-ui, sans-serif" font-weight="800" font-size="34" fill="#1a1030">${t}</text></g>`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}sky)"/>
+    ${stars}
+    <circle cx="1250" cy="610" r="150" fill="#ffd35e" opacity=".5" filter="url(#${p}big)"/>
+    <path d="M500 620C760 470 960 560 1150 470S1480 420 1600 470V900H500z" fill="url(#${p}h1)"/>
+    <path d="M560 760C800 640 1000 720 1200 640S1500 620 1600 660V900H560z" fill="url(#${p}h2)"/>
+    ${trees}
+    <path d="${trail}" fill="none" stroke="#ffd35e" stroke-width="18" stroke-linecap="round" opacity=".35" filter="url(#${p}glow)"/>
+    <path d="${trail}" fill="none" stroke="#fff4d6" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 22"/>
+    ${pins.map(pin).join('')}
+    <g transform="translate(1460 160)">
+      <circle r="78" fill="#0b1838" stroke="#ffd35e" stroke-width="6"/>
+      <path d="M0-58 14 0 0 58-14 0z" fill="#ff7a59"/><path d="M0 0 14 0 0 58z" fill="#fff" opacity=".85"/>
+      <text y="-86" text-anchor="middle" font-family="Sora, system-ui, sans-serif" font-weight="800" font-size="26" fill="#ffd35e">N</text>
+    </g>
+    <text x="820" y="300" font-family="Sora, system-ui, sans-serif" font-weight="700" font-size="56" fill="#fff" opacity=".85">? km</text>
+    ${sparkle(1330, 200, 0.9, '#fff6d8', 0.9)}`;
+  return svg(body, defs, align);
+}
+
+// ── Concept Vault: a gem-dialled vault door with formulas in orbit ──
+function conceptvault(p, align) {
+  const r = rng(44);
+  const cx = 1150, cy = 450;
+  const glyphs = ['π', '√x', 'x²', 'Σ', '½', 'θ', '∞', 'Δ', 'y=mx+b', '%'];
+  let orbit = '';
+  glyphs.forEach((g, i) => {
+    const a = (i / glyphs.length) * Math.PI * 2 + 0.3, rad = 330 + (i % 2) * 40;
+    orbit += `<text x="${f(cx + Math.cos(a) * rad)}" y="${f(cy + Math.sin(a) * rad * 0.82)}" text-anchor="middle" font-family="Sora, system-ui, sans-serif" font-weight="700" font-size="${g.length > 3 ? 34 : 50}" fill="${['#c9a6ff', '#ffd77a', '#7cf3ff'][i % 3]}" opacity="${f(0.55 + r() * 0.4)}">${g}</text>`;
+  });
+  let bolts = '';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    bolts += `<circle cx="${f(cx + Math.cos(a) * 222)}" cy="${f(cy + Math.sin(a) * 222)}" r="13" fill="url(#${p}gold)"/>`;
+  }
+  let ticks = '';
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    ticks += `<line x1="${f(cx + Math.cos(a) * 120)}" y1="${f(cy + Math.sin(a) * 120)}" x2="${f(cx + Math.cos(a) * (i % 3 ? 132 : 142))}" y2="${f(cy + Math.sin(a) * (i % 3 ? 132 : 142))}" stroke="#ffd77a" stroke-width="4" opacity=".8"/>`;
+  }
+  const defs = `
+    <radialGradient id="${p}bg" cx=".72" cy=".5" r=".8"><stop offset="0" stop-color="#3a1f66"/><stop offset=".55" stop-color="#170c33"/><stop offset="1" stop-color="#07040f"/></radialGradient>
+    <radialGradient id="${p}door" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#4b3e7a"/><stop offset="1" stop-color="#1b1438"/></radialGradient>
+    <linearGradient id="${p}gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#e0a83a"/><stop offset="1" stop-color="#8a5a12"/></linearGradient>
+    <linearGradient id="${p}gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ff8ff"/><stop offset=".5" stop-color="#b28bff"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient>
+    ${glowFilter(`${p}glow`, 12)}${glowFilter(`${p}big`, 70)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    <circle cx="${cx}" cy="${cy}" r="300" fill="#b28bff" opacity=".22" filter="url(#${p}big)"/>
+    ${orbit}
+    <circle cx="${cx}" cy="${cy + 14}" r="262" fill="#000" opacity=".45" filter="url(#${p}glow)"/>
+    <circle cx="${cx}" cy="${cy}" r="262" fill="url(#${p}gold)"/>
+    <circle cx="${cx}" cy="${cy}" r="240" fill="url(#${p}door)"/>
+    ${bolts}
+    <circle cx="${cx}" cy="${cy}" r="150" fill="#120c2a" stroke="url(#${p}gold)" stroke-width="10"/>
+    ${ticks}
+    <g transform="translate(${cx} ${cy}) rotate(18)">
+      ${[0, 1, 2, 3].map(i => `<rect x="-14" y="-108" width="28" height="216" rx="14" fill="url(#${p}gold)" transform="rotate(${i * 45})"/>`).join('')}
+    </g>
+    <polygon points="${cx - 52},${cy - 26} ${cx - 26},${cy - 58} ${cx + 26},${cy - 58} ${cx + 52},${cy - 26} ${cx},${cy + 54}" fill="url(#${p}gem)" filter="url(#${p}glow)" opacity=".8"/>
+    <polygon points="${cx - 52},${cy - 26} ${cx - 26},${cy - 58} ${cx + 26},${cy - 58} ${cx + 52},${cy - 26} ${cx},${cy + 54}" fill="url(#${p}gem)"/>
+    <path d="M${cx - 52} ${cy - 26}h104M${cx - 26} ${cy - 58}l-8 32 34 80 34-80-8-32" fill="none" stroke="#1b1438" stroke-opacity=".35" stroke-width="3"/>
+    ${sparkle(cx + 210, cy - 250, 1.2, '#fff', 0.95)}${sparkle(cx - 300, cy + 260, 0.7, '#ffd77a', 0.8)}`;
+  return svg(body, defs, align);
+}
+
+// ── Wordsmith: letters hammered out on a glowing anvil, sparks flying ──
+function wordsmith(p, align) {
+  const r = rng(55);
+  let sparks = '';
+  for (let i = 0; i < 60; i++) {
+    const a = -Math.PI / 2 + (r() - 0.5) * 2.4, d = 60 + r() * 360;
+    const x1 = 1150 + Math.cos(a) * 30, y1 = 430 + Math.sin(a) * 30;
+    sparks += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(1150 + Math.cos(a) * d)}" y2="${f(430 + Math.sin(a) * d)}" stroke="${['#ffd35e', '#ff9f43', '#fff3c4'][i % 3]}" stroke-width="${f(1.5 + r() * 3)}" stroke-linecap="round" opacity="${f(0.3 + r() * 0.6)}"/>`;
+  }
+  const tiles = 'WORD'.split('').map((ch, i) => {
+    const x = 930 + i * 112, y = 330 + (i % 2) * -14;
+    return `<g transform="translate(${x} ${y}) rotate(${(i - 1.5) * 4})"><rect x="-46" y="-52" width="92" height="104" rx="16" fill="url(#${p}tile)" stroke="#7a3d0c" stroke-width="4"/><text y="30" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="78" fill="#3a1d05">${ch}</text></g>`;
+  }).join('');
+  const defs = `
+    <radialGradient id="${p}bg" cx=".72" cy=".55" r=".8"><stop offset="0" stop-color="#5a2410"/><stop offset=".55" stop-color="#1f0d08"/><stop offset="1" stop-color="#0a0504"/></radialGradient>
+    <linearGradient id="${p}anvil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f6478"/><stop offset="1" stop-color="#22242f"/></linearGradient>
+    <linearGradient id="${p}tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c9"/><stop offset="1" stop-color="#f0b45a"/></linearGradient>
+    <linearGradient id="${p}hot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a1f" stop-opacity="0"/><stop offset=".5" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></linearGradient>
+    ${glowFilter(`${p}glow`, 14)}${glowFilter(`${p}big`, 70)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    <circle cx="1150" cy="460" r="320" fill="#ff7a1f" opacity=".26" filter="url(#${p}big)"/>
+    ${sparks}
+    <path d="M860 470h560c0 40-60 70-150 74l-30 96h90v60H770v-60h90l-30-96c-60-8-100-30-110-60z" fill="#000" opacity=".4" filter="url(#${p}glow)"/>
+    <path d="M860 450h560c0 40-60 70-150 74l-30 96h90v60H770v-60h90l-30-96c-60-8-100-30-110-60 40-14 110-14 140-14z" fill="url(#${p}anvil)"/>
+    <rect x="880" y="446" width="520" height="14" rx="7" fill="url(#${p}hot)" filter="url(#${p}glow)"/>
+    ${tiles}
+    <g transform="translate(1420 230) rotate(32)">
+      <rect x="-16" y="0" width="32" height="250" rx="12" fill="#8a5a2b"/>
+      <rect x="-80" y="-46" width="160" height="80" rx="16" fill="url(#${p}anvil)"/>
+    </g>
+    ${sparkle(1300, 170, 1.1, '#fff3c4', 0.95)}${sparkle(840, 230, 0.7, '#ffd35e', 0.8)}`;
+  return svg(body, defs, align);
+}
+
+// ── We the Players: the Capitol dome under a field of stars, with a quill and the Constitution ──
+function wetheplayers(p, align) {
+  const r = rng(66);
+  let stars = '';
+  for (let i = 0; i < 30; i++) stars += sparkle(f(650 + r() * 950), f(40 + r() * 330), f(0.2 + r() * 0.35), '#fff7e0', f(0.4 + r() * 0.5));
+  let stripes = '';
+  for (let i = 0; i < 7; i++) stripes += `<rect x="600" y="${560 + i * 50}" width="1000" height="25" fill="#b2203a" opacity="${f(0.2 + i * 0.03)}"/>`;
+  let cols = '';
+  for (let i = 0; i < 9; i++) cols += `<rect x="${1010 + i * 32}" y="455" width="14" height="110" rx="4" fill="#f4ead6"/>`;
+  let wing = '';
+  for (let i = 0; i < 7; i++) wing += `<rect x="${830 + i * 24}" y="530" width="10" height="70" fill="#e9dcc2"/><rect x="${1340 + i * 24}" y="530" width="10" height="70" fill="#e9dcc2"/>`;
+  const defs = `
+    <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1840"/><stop offset=".7" stop-color="#1c2f6b"/><stop offset="1" stop-color="#3b2a5a"/></linearGradient>
+    <linearGradient id="${p}dome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9ccb0"/><stop offset=".45" stop-color="#fffaf0"/><stop offset="1" stop-color="#c7b894"/></linearGradient>
+    <linearGradient id="${p}paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7c1"/><stop offset="1" stop-color="#d8bf86"/></linearGradient>
+    ${glowFilter(`${p}glow`, 10)}${glowFilter(`${p}big`, 70)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}sky)"/>
+    ${stars}
+    <circle cx="1150" cy="360" r="260" fill="#ffd9a0" opacity=".2" filter="url(#${p}big)"/>
+    ${stripes}
+    <rect x="800" y="590" width="700" height="30" fill="#e9dcc2"/>
+    ${wing}
+    <rect x="810" y="520" width="200" height="16" fill="#f4ead6"/><rect x="1320" y="520" width="200" height="16" fill="#f4ead6"/>
+    <rect x="990" y="560" width="320" height="40" fill="#f4ead6"/>
+    ${cols}
+    <rect x="995" y="440" width="310" height="20" fill="#fffaf0"/>
+    <path d="M1030 440c0-150 55-230 120-240 65 10 120 90 120 240z" fill="url(#${p}dome)"/>
+    ${[0, 1, 2, 3, 4].map(i => `<path d="M${1060 + i * 45} 440c4-90 30-160 ${90 - i * 45} -200" fill="none" stroke="#bfae88" stroke-width="3" opacity=".7"/>`).join('')}
+    <rect x="1128" y="170" width="44" height="40" rx="6" fill="#fffaf0"/>
+    <path d="M1150 100l14 40h-28z" fill="#fffaf0"/>
+    <circle cx="1150" cy="96" r="10" fill="#ffd35e" filter="url(#${p}glow)"/>
+    <g transform="translate(1440 700) rotate(-8)">
+      <rect x="-110" y="-150" width="220" height="280" rx="10" fill="url(#${p}paper)"/>
+      <text y="-92" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="44" fill="#3a2a10">We the</text>
+      <text y="-46" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="44" fill="#3a2a10">People</text>
+      ${[0, 1, 2, 3, 4].map(i => `<rect x="-80" y="${-14 + i * 24}" width="${160 - (i % 2) * 40}" height="6" rx="3" fill="#8a6a3a" opacity=".5"/>`).join('')}
+    </g>
+    <path d="M1560 520c-40 60-90 130-150 200l-10 30 24-18c60-70 110-140 136-212z" fill="#f4ead6"/>
+    ${sparkle(1300, 130, 1, '#fff', 0.95)}`;
+  return svg(body, defs, align);
+}
+
+const SCENES = { diamondverse, echolife, lumina, chromachisel, corrupted, eidolon, digitdash, pathfinder, conceptvault, wordsmith, wetheplayers };
 
 export function gameArt(game, align = 'xMidYMid') {
   const draw = SCENES[game.art];
