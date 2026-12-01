@@ -105,6 +105,48 @@ quiz students with the lesson's questions.
   is often required in procurement).
 - **Ads**: schools generally won't accept ads shown to students; plan an ad-free school license.
 
+## Teachers: Diamond Classroom
+
+Education is built around real teachers. Families shop for teachers by subject and level, compare
+styles, schedules, class sizes, parent involvement and prices, then join a class or book tutoring.
+The course library and Agent Diamond Hands are supporting tools.
+
+| Page | What it does |
+| --- | --- |
+| `#/education` | Teachers-first landing: shop by subject, featured teachers, then the course library |
+| `#/teachers` | Find a teacher: search plus filters for subject, level, classes or tutoring, budget, parent involvement and class size |
+| `#/teachers/<id>` | Teacher profile: bio, style, credentials, classes and tutoring rate |
+| `#/teachers/<id>/class/<class>` | Class page with the teacher's rules, the parent contract, and Enroll or Join waitlist |
+| `#/classroom` | Mission statement, Diamond Classroom plans, how it works, safety standards |
+| `#/teach` | Classroom builder for teachers: profile, tutoring rate, and per-class settings |
+| `#/my-learning` | A family's classes, signed contracts and tutoring requests |
+
+**Pricing** lives in `CLASSROOM` in `js/edu/teachers.js`:
+
+- `plans`: your Diamond Classroom subscription prices (placeholders: Student $9.99/month, Family $19.99/month).
+  A plan lets students join any teacher's class.
+- `tutoringFee`: the share of each tutoring payment Diamond Hub keeps (placeholder 10%). Teachers set
+  their own hourly rates; families don't need a plan to book tutoring.
+- `showSamples`: the eight sample teacher profiles (fictional, labeled "Sample profile"). Set to
+  `false` once real teachers join.
+
+**What teachers control, per class:** course, schedule, start date, class size limit, format (live,
+hybrid, self-paced), deadline policy (firm, grace period with a late penalty, or flexible), parent
+involvement (student-led, weekly updates, check-ins, or a signed parent contract with their own
+terms), and whether Agent Diamond Hands is allowed, hints only, or off. The tutor enforces that last
+setting for enrolled students.
+
+**Test mode:** subscriptions, enrollments, contracts, tutoring requests and teacher drafts are saved in
+the browser so the whole flow can be tried. To launch for real, the marketplace needs a backend:
+
+- Accounts for families, students and teachers, with parent-managed accounts for students under 13 (COPPA).
+- Teacher onboarding: identity verification, background checks, credential verification, child-safety training.
+- Payments: Stripe Billing for subscriptions and Stripe Connect for paying teachers their tutoring
+  earnings; a rule for how class teachers are paid from subscription revenue.
+- Scheduling, video classes, on-platform messaging that parents can see, and e-signature records
+  for parent contracts.
+- Seat counts, waitlists and enrollment checks enforced on the server.
+
 ## Ads: `js/ads.js`
 
 The hub has three ad placements: a banner (leaderboard) on the home and category pages, an in-feed card in

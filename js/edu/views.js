@@ -7,6 +7,7 @@ import { narratorBar, mountNarrator } from './voice.js';
 import { setTutorContext, openTutor, lockTutor, TUTOR } from './tutor.js';
 import { icon } from '../icons.js';
 import { adSlot } from '../ads.js';
+import { teachersIntro, courseTeachersSection } from './market.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -99,12 +100,13 @@ export function viewEducation(params) {
     title: `Education · ${BRAND}`,
     nav: 'education',
     html: `
-      <header class="page-head page-head--education">
+      ${teachersIntro()}
+      <header class="page-head page-head--education page-head--library" id="library">
         <div class="container">
-          <span class="page-head__icon">${icon('cap', 28)}</span>
+          <span class="page-head__icon">${icon('book', 28)}</span>
           <div>
-            <h1 class="page-head__title">Education</h1>
-            <p class="page-head__sub">A complete K–12 curriculum, electives and SAT &amp; ACT prep. Every course is a full semester with lessons, quizzes, assignments and tests.</p>
+            <h2 class="page-head__title">Course library</h2>
+            <p class="page-head__sub">The curriculum our teachers teach from: a complete K–12 curriculum, electives and SAT &amp; ACT prep. Free to work through on your own, with lessons, quizzes, assignments and tests.</p>
           </div>
           <span class="page-head__count">${COURSES.length} courses</span>
         </div>
@@ -128,7 +130,11 @@ export function viewEducation(params) {
         ${groups || `<div class="empty empty--small"><h3 class="empty__title">No courses match</h3><p class="empty__text">Try another subject.</p></div>`}
         <div class="ad-row">${adSlot('leaderboard')}</div>
       </div>`,
-    mount: root => $('.chip[aria-current="true"]', root)?.scrollIntoView({ block: 'nearest', inline: 'center' }),
+    // Keep the chosen chip visible in its row without scrolling the page.
+    mount: root => $$('.chips', root).forEach(row => {
+      const on = $('.chip[aria-current="true"]', row);
+      if (on) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2;
+    }),
   };
 }
 
@@ -232,6 +238,7 @@ export function viewCourse(id) {
       </header>
       <div class="container course-body">
         <div class="course-main">
+          ${courseTeachersSection(c)}
           <h2 class="section__title">Syllabus</h2>
           ${units}
         </div>

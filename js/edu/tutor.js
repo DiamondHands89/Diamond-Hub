@@ -9,6 +9,11 @@
 
 import { icon, logoMark } from '../icons.js';
 import { Pass } from '../pass.js';
+import { aiPolicyFor } from './classroom.js';
+import { findTeacher } from './teachers.js';
+
+// The rule set by the student's teacher for the open course: 'off', 'hints', 'on' or null.
+const teacherPolicy = () => (ctx.course ? aiPolicyFor(ctx.course.id, findTeacher) : null);
 
 let locked = false; // true while a quiz or test is in progress
 
@@ -44,6 +49,7 @@ export function setTutorContext(next) {
   if (changed) {
     history = [];
     if (log) renderWelcome();
+    if (panel && !panel.hidden) renderGate();
   }
 }
 
@@ -145,7 +151,8 @@ function add(role, html) {
 
 // Non-members see an upgrade card instead of the chat.
 function renderGate() {
-  const member = Pass.active();
+  const off = teacherPolicy() === 'off';
+  const member = Pass.active() && !off;
   panel.classList.toggle('is-gated', !member);
   let gate = panel.querySelector('[data-gate]');
   if (member) { gate?.remove(); return; }
@@ -155,17 +162,20 @@ function renderGate() {
     gate.dataset.gate = '';
     panel.querySelector('.tutor__head').after(gate);
   }
-  gate.innerHTML = `
+  gate.innerHTML = off ? `
+    <span class="tutor__gate-icon">${icon('lock', 26)}</span>
+    <h3>Your teacher has turned off Agent Diamond Hands for this class</h3>
+    <p>Bring your questions to your teacher's class or office hours instead.</p>` : `
     <span class="tutor__gate-icon">${icon('lock', 26)}</span>
     <h3>Ask Agent Diamond Hands is a Diamond Pass feature</h3>
     <p>Get a personal AI tutor on every lesson: explanations at your level, hints on assignments and practice quizzes, plus no ads anywhere on Diamond Hub.</p>
     <a class="btn btn--prism btn--block" href="#/pass">See Diamond Pass plans</a>`;
-  gate.querySelector('a').addEventListener('click', () => toggle(false));
+  gate.querySelector('a')?.addEventListener('click', () => toggle(false));
 }
 document.addEventListener('passchange', () => { if (panel && !panel.hidden) renderGate(); });
 
 async function send(raw) {
-  if (!Pass.active() || locked) return;
+  if (!Pass.active() || locked || teacherPolicy() === 'off') return;
   const text = String(raw || '').trim().slice(0, 1500);
   if (!text || busy) return;
   input.value = '';
@@ -208,6 +218,7 @@ async function askServer(bubble) {
         lesson: ctx.lesson?.title || '',
         unit: ctx.lesson?.unitTitle || '',
         excerpt: (ctx.text || '').slice(0, 9000),
+        policy: teacherPolicy() || '',
       },
     }),
   });

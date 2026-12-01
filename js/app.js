@@ -6,6 +6,7 @@ import { Pass, PLANS, PERKS, PAYMENTS, priceLabel, perMonth, yearlySavings, find
 import { findCourse } from './edu/catalog.js';
 import { courseCard, viewEducation, viewRequirements, viewCourse, viewItem } from './edu/views.js';
 import { mountTutor, showTutor } from './edu/tutor.js';
+import { viewTeachers, viewTeacher, viewClass, viewClassroomPlans, viewTeach, viewMyLearning } from './edu/market.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -700,6 +701,14 @@ async function resolve(path, params) {
   if (path === '/pass') return viewPass(params);
   if (path === '/education') return viewEducation(params);
   if (path === '/education/requirements') return viewRequirements();
+  if (path === '/teachers') return viewTeachers(params);
+  if (path === '/classroom') return viewClassroomPlans();
+  if (path === '/teach') return viewTeach();
+  if (path === '/my-learning') return viewMyLearning();
+  let t = path.match(/^\/teachers\/([\w-]+)$/);
+  if (t) return viewTeacher(t[1]) || viewNotFound();
+  t = path.match(/^\/teachers\/([\w-]+)\/class\/([\w-]+)$/);
+  if (t) return viewClass(t[1], t[2]) || viewNotFound();
   let e = path.match(/^\/learn\/([\w-]+)$/);
   if (e) return viewCourse(e[1]) || viewNotFound();
   e = path.match(/^\/learn\/([\w-]+)\/([\w-]+)$/);
@@ -754,6 +763,7 @@ updatePassChrome();
 mountTutor();
 render();
 window.addEventListener('hashchange', render);
+document.addEventListener('classroomchange', () => render());
 document.addEventListener('passchange', () => {
   updatePassChrome();
   render();
