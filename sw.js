@@ -1,6 +1,6 @@
 // Diamond Hub service worker: makes the hub installable and lets it open offline.
 // Bump VERSION whenever you deploy so visitors pick up the new files.
-const VERSION = 'diamond-hub-v6';
+const VERSION = 'diamond-hub-v7';
 
 const SHELL = [
   './',
@@ -24,6 +24,8 @@ const SHELL = [
   'js/edu/teachers.js',
   'js/edu/classroom.js',
   'js/edu/market.js',
+  'js/classroom.js',
+  'js/classroom-ui.js',
   'assets/icons/icon.svg',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
@@ -52,30 +54,18 @@ self.addEventListener('fetch', event => {
   // Only handle this site's own files. Ads, fonts, the games and the AI tutor go straight to the network.
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
 
-  // Pages: network first so a new deploy shows up right away; fall back to the cached shell offline.
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(VERSION).then(c => c.put('index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('index.html')),
-    );
-    return;
-  }
-
-  // Everything else: network first (always the latest version), cached copy only when offline.
+  // Network first for everything (pages, scripts, styles), so every file comes from the same deploy.
+  // The cache is only the offline fallback.
   event.respondWith(
-    fetch(request, { cache: 'no-cache' })
+    // (A navigation request can't take extra options; the others revalidate with the server.)
+    (request.mode === 'navigate' ? fetch(request) : fetch(request, { cache: 'no-cache' }))
       .then(res => {
         if (res.ok) {
           const copy = res.clone();
-          caches.open(VERSION).then(c => c.put(request, copy));
+          caches.open(VERSION).then(c => c.put(request.mode === 'navigate' ? 'index.html' : request, copy));
         }
         return res;
       })
-      .catch(() => caches.match(request)),
+      .catch(() => caches.match(request.mode === 'navigate' ? 'index.html' : request)),
   );
 });

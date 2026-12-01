@@ -24,7 +24,7 @@ function save() {
     /* storage blocked: lasts for this visit */
   }
   publishDraft();
-  document.dispatchEvent(new CustomEvent('classroomchange'));
+  document.dispatchEvent(new CustomEvent('marketplacechange'));
 }
 
 // The teacher's own profile shows in the marketplace on this device only, marked as a draft.

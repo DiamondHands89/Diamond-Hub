@@ -99,13 +99,13 @@ export function teachersIntro() {
         <p>Find a certified teacher for any subject and grade, join a live class or book private tutoring, and learn from home on your schedule. Agent Diamond Hands, our AI tutor, is there as an extra tool.</p>
         <div class="tx-hero__cta">
           <a class="btn btn--prism btn--lg" href="#/teachers">${icon('target', 18)}Find a teacher</a>
-          <a class="btn btn--glass btn--lg" href="#/classroom">How it works</a>
+          <a class="btn btn--glass btn--lg" href="#/classroom/plans">How it works</a>
           <a class="btn btn--glass btn--lg" href="#/teach">${icon('pencil', 18)}Teach on Diamond Hub</a>
         </div>
       </div>
     </section>
     <section class="container section" aria-labelledby="shop-h">
-      <div class="section__head"><div><h2 class="section__title" id="shop-h">Shop by subject</h2><p class="section__sub">Browse teachers the way you'd shop: pick a subject, then compare teachers, styles, schedules and prices.</p></div><a class="link-more" href="#/my-learning">My learning ${icon('chevron-right', 16)}</a></div>
+      <div class="section__head"><div><h2 class="section__title" id="shop-h">Shop by subject</h2><p class="section__sub">Browse teachers the way you'd shop: pick a subject, then compare teachers, styles, schedules and prices.</p></div><span class="link-row"><a class="link-more" href="#/classroom">${icon('award', 16)}Classroom Credits</a><a class="link-more" href="#/my-learning">My learning ${icon('chevron-right', 16)}</a></span></div>
       <div class="shop">${Object.entries(SUBJECTS).map(([k, s]) => `
         <a class="shop__tile" href="#/teachers?subject=${k}" style="--c:${s.color}">
           <span class="shop__icon">${icon(s.icon, 22)}</span>
@@ -389,7 +389,7 @@ function planSheet(then) {
       </button>`).join('')}
     </div>
     <p class="sheet__test">${icon('info', 16)}Test mode: choosing a plan turns it on in this browser and charges nothing.</p>
-    <a class="small" href="#/classroom">Learn more about Diamond Classroom</a>`, (form, dlg) => {
+    <a class="small" href="#/classroom/plans">Learn more about Diamond Classroom</a>`, (form, dlg) => {
     dlg.addEventListener('close', function done() {
       dlg.removeEventListener('close', done);
       const id = dlg.returnValue;
@@ -757,8 +757,8 @@ export function viewMyLearning() {
         <p class="doc-lede">Your classes, tutoring requests and Diamond Classroom plan. Saved in this browser.</p>
         <div class="side-card my-plan">
           ${planInfo
-            ? `<h2>Diamond Classroom: ${esc(planInfo.name)}</h2><p>${planPrice(planInfo)} · ${esc(planInfo.note)}</p><a class="btn btn--glass btn--sm" href="#/classroom">Manage plan</a>`
-            : `<h2>No Diamond Classroom plan</h2><p>Join teacher-led classes from ${planPrice(cheapest())}. Tutoring and the course library don't need a plan.</p><a class="btn btn--primary btn--sm" href="#/classroom">See plans</a>`}
+            ? `<h2>Diamond Classroom: ${esc(planInfo.name)}</h2><p>${planPrice(planInfo)} · ${esc(planInfo.note)}</p><a class="btn btn--glass btn--sm" href="#/classroom/plans">Manage plan</a>`
+            : `<h2>No Diamond Classroom plan</h2><p>Join teacher-led classes from ${planPrice(cheapest())}. Tutoring and the course library don't need a plan.</p><a class="btn btn--primary btn--sm" href="#/classroom/plans">See plans</a>`}
         </div>
 
         <h2 class="section__title my-h">Classes</h2>

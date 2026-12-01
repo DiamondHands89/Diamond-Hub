@@ -7,6 +7,7 @@ import { findCourse } from './edu/catalog.js';
 import { courseCard, viewEducation, viewRequirements, viewCourse, viewItem } from './edu/views.js';
 import { mountTutor, showTutor } from './edu/tutor.js';
 import { viewTeachers, viewTeacher, viewClass, viewClassroomPlans, viewTeach, viewMyLearning } from './edu/market.js';
+import { initClassroom, launchUrl, viewClassroom, viewClass as viewCreditClass, viewClaim, viewJoin, viewImport, gameCreditsPanel, learningBanner } from './classroom-ui.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -30,14 +31,14 @@ const isPlayable = g => g.status === 'playable' && !!g.url;
 
 function playButton(g, cls = '') {
   if (isPlayable(g)) {
-    return `<a class="btn btn--primary ${cls}" href="${esc(g.url)}" target="_blank" rel="noopener">${icon('play', 18)}Play now</a>`;
+    return `<a class="btn btn--primary ${cls}" href="${esc(launchUrl(g))}" target="_blank" rel="noopener">${icon('play', 18)}Play now</a>`;
   }
   return `<span class="btn btn--disabled ${cls}" aria-disabled="true">${icon(STATUS[g.status]?.icon || 'clock', 18)}${STATUS[g.status]?.label || 'Coming soon'}</span>`;
 }
 
 function gameCard(g) {
   const playable = isPlayable(g);
-  const href = playable ? g.url : `#/game/${g.id}`;
+  const href = playable ? launchUrl(g) : `#/game/${g.id}`;
   const target = playable ? ' target="_blank" rel="noopener"' : '';
   const label = playable ? `Play ${g.title} (opens in a new tab)` : `${g.title}: ${STATUS[g.status]?.label || ''}`;
   return `
@@ -52,6 +53,7 @@ function gameCard(g) {
         <div class="gcard__body">
           <h3 class="gcard__title">${esc(g.title)}</h3>
           <p class="gcard__meta">${g.genres.map(esc).join(' · ')}</p>
+          ${g.educational ? `<p class="gcard__edu">${icon('award', 14)}Earns Classroom Credits</p>` : ''}
         </div>
       </a>
       <a class="gcard__info" href="#/game/${g.id}" aria-label="About ${esc(g.title)}" title="About ${esc(g.title)}">${icon('info', 18)}</a>
@@ -284,7 +286,10 @@ function viewHome() {
         <div class="tiles">${CATEGORIES.map(categoryTile).join('')}</div>
       </section>
 
-      ${rail({ id: 'rail-play', title: 'Play now', sub: 'Free to play in your browser. Tap a game to launch it.', items: playable, render: gameCard, more: '#/gaming?status=playable' })}
+      ${rail({ id: 'rail-play', title: 'Play now', sub: 'Free to play in your browser. Tap a game to launch it.', items: playable.filter(g => !g.educational), render: gameCard, more: '#/gaming?status=playable' })}
+
+      ${rail({ id: 'rail-learn', title: 'Learn and earn', sub: 'Learning games that earn Classroom Credits. Higher grade levels earn exponentially more.', items: games.filter(g => g.educational), render: gameCard, more: '#/gaming?genre=learning' })}
+      <section class="section container">${learningBanner()}</section>
 
       <div class="container ad-row">${adSlot('leaderboard')}</div>
 
@@ -432,6 +437,7 @@ function viewCategory(catId, params) {
           <div class="chips" role="group" aria-label="Filter ${esc(cat.label)} by genre">${chips}</div>
           ${statusSeg}
         </div>
+        <div data-learning></div>
         <p class="sr-only" aria-live="polite" data-results></p>
         <div class="grid grid--${catId === 'gaming' ? 'games' : 'media'}" data-grid></div>
         <div class="ad-row">${adSlot('leaderboard')}</div>
@@ -458,6 +464,8 @@ function viewCategory(catId, params) {
           hydrateAds(grid);
         }
         announce.textContent = `${plural(list.length, cat.itemNoun)} shown`;
+        const banner = $('[data-learning]', root);
+        if (banner) banner.innerHTML = state.genre === 'Learning' ? learningBanner() : '';
       };
       const syncUrl = () => {
         const q = new URLSearchParams();
@@ -515,11 +523,13 @@ function viewGame(id) {
             ${g.highlights.length ? `
               <h2 class="detail__h">Highlights</h2>
               <ul class="highlights">${g.highlights.map(h => `<li>${icon('sparkle', 18)}<span>${esc(h)}</span></li>`).join('')}</ul>` : ''}
+            ${g.educational ? gameCreditsPanel(g) : ''}
             ${isPlayable(g) ? `<p class="detail__note">${icon('external', 16)}Opens on GitHub Pages in a new tab. Your progress saves in that browser.</p>` : ''}
           </div>
           <aside class="detail__side">
             <dl class="facts">
               <div><dt>Status</dt><dd>${statusPill(g.status)}</dd></div>
+              ${g.educational ? `<div><dt>Learning</dt><dd>${icon('award', 15)} Classroom Credits</dd></div>` : ''}
               <div><dt>Genre</dt><dd class="tags">${g.genres.map(x => `<a class="tag tag--link" href="#/gaming?genre=${slug(x)}">${esc(x)}</a>`).join('')}</dd></div>
               <div><dt>Platforms</dt><dd class="tags">${platforms}</dd></div>
               <div><dt>Studio</dt><dd>${BRAND.company}</dd></div>
@@ -702,7 +712,7 @@ async function resolve(path, params) {
   if (path === '/education') return viewEducation(params);
   if (path === '/education/requirements') return viewRequirements();
   if (path === '/teachers') return viewTeachers(params);
-  if (path === '/classroom') return viewClassroomPlans();
+  if (path === '/classroom/plans') return viewClassroomPlans();
   if (path === '/teach') return viewTeach();
   if (path === '/my-learning') return viewMyLearning();
   let t = path.match(/^\/teachers\/([\w-]+)$/);
@@ -713,6 +723,12 @@ async function resolve(path, params) {
   if (e) return viewCourse(e[1]) || viewNotFound();
   e = path.match(/^\/learn\/([\w-]+)\/([\w-]+)$/);
   if (e) return (await viewItem(e[1], e[2])) || viewNotFound();
+  if (path === '/classroom') return viewClassroom(params);
+  if (path === '/classroom/claim') return viewClaim(params);
+  if (path === '/classroom/join') return viewJoin(params);
+  if (path === '/classroom/import') return viewImport(params);
+  let c = path.match(/^\/classroom\/class\/([\w-]+)$/);
+  if (c) return viewCreditClass(c[1], params);
   let m = path.match(/^\/game\/([\w-]+)$/);
   if (m) return viewGame(m[1]);
   m = path.match(/^\/([\w-]+)$/);
@@ -745,7 +761,7 @@ async function render() {
   document.title = view.title;
   showTutor(view.nav === 'education');
   main.innerHTML = view.html;
-  setActiveNav(view.nav);
+  setActiveNav(view.nav === 'classroom' ? 'education' : view.nav); // Classroom Credits lives under Education
   if (!firstRender) {
     window.scrollTo({ top: 0, behavior: 'auto' });
     main.focus({ preventScroll: true });
@@ -758,26 +774,29 @@ async function render() {
 
 /* ───────────────────────── boot ───────────────────────── */
 
+initClassroom({ toast, render });
 renderChrome();
 updatePassChrome();
 mountTutor();
 render();
 window.addEventListener('hashchange', render);
-document.addEventListener('classroomchange', () => render());
+document.addEventListener('marketplacechange', () => render()); // teacher marketplace (js/edu/classroom.js)
 document.addEventListener('passchange', () => {
   updatePassChrome();
   render();
 });
 window.addEventListener('storage', e => {
   if (e.key && e.key.startsWith('diamondhub.pass')) location.reload();
+  // A learning game on this same site finished a round: refresh the classroom page.
+  if (e.key && e.key.startsWith('dhd.classroom') && parseHash().path.startsWith('/classroom') && !$('#sheet').open) render();
 });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
-  // When a new version takes over, reload once so the page runs the new code.
-  let reloaded = false;
+  // When a new version takes over, reload once so the page isn't left running the old files.
   const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (hadController && !reloaded) { reloaded = true; location.reload(); }
   });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
 }

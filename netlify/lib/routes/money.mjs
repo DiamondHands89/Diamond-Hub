@@ -20,7 +20,7 @@ export const routes = [
       subscription_data: { metadata: { household_id: household, plan } },
       allow_promotion_codes: true,
       success_url: `${SETTINGS.siteUrl()}/#/my-learning?subscribed=1`,
-      cancel_url: `${SETTINGS.siteUrl()}/#/classroom`,
+      cancel_url: `${SETTINGS.siteUrl()}/#/classroom/plans`,
     });
     return { url: session.url };
   }],
