@@ -1,6 +1,6 @@
 // Diamond Hub service worker: makes the hub installable and lets it open offline.
 // Bump VERSION whenever you deploy so visitors pick up the new files.
-const VERSION = 'diamond-hub-v2';
+const VERSION = 'diamond-hub-v3';
 
 const SHELL = [
   './',
@@ -13,6 +13,8 @@ const SHELL = [
   'js/icons.js',
   'js/ads.js',
   'js/pass.js',
+  'js/classroom.js',
+  'js/classroom-ui.js',
   'assets/icons/icon.svg',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
