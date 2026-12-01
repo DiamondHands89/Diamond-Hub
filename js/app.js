@@ -128,7 +128,6 @@ function renderChrome() {
         <a href="#/" data-nav="home">Home</a>
         ${CATEGORIES.map(c => `<a href="#/${c.id}" data-nav="${c.id}">${c.label}</a>`).join('')}
       </nav>
-      <a class="classroom-btn" href="#/classroom" data-nav="classroom" aria-label="Diamond Classroom" title="Diamond Classroom">${icon('award', 18)}<span>Classroom</span></a>
       <div class="topbar__actions" data-pass-slot>${passButton()}</div>
     </div>`;
 
@@ -145,12 +144,6 @@ function renderChrome() {
       <nav class="footer__links" aria-label="Categories">
         <h2>Browse</h2>
         ${CATEGORIES.map(c => `<a href="#/${c.id}">${c.label}</a>`).join('')}
-      </nav>
-      <nav class="footer__links" aria-label="Diamond Classroom">
-        <h2>Learning</h2>
-        <a href="#/gaming?genre=learning">Learning games</a>
-        <a href="#/classroom">Diamond Classroom</a>
-        <a href="#/classroom?tab=teacher">For teachers</a>
       </nav>
       <nav class="footer__links" aria-label="Membership">
         <h2>Membership</h2>
@@ -763,5 +756,11 @@ window.addEventListener('storage', e => {
 });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // When a new version takes over, reload once so the page isn't left running the old files.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
 }

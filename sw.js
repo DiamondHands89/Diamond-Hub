@@ -1,6 +1,6 @@
 // Diamond Hub service worker: makes the hub installable and lets it open offline.
 // Bump VERSION whenever you deploy so visitors pick up the new files.
-const VERSION = 'diamond-hub-v3';
+const VERSION = 'diamond-hub-v4';
 
 const SHELL = [
   './',
@@ -21,7 +21,12 @@ const SHELL = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache, so a new version never stores stale copies.
+  event.waitUntil(
+    caches.open(VERSION)
+      .then(cache => cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', event => {
@@ -38,33 +43,18 @@ self.addEventListener('fetch', event => {
   // Only handle this site's own files. Ads, fonts and the games themselves go straight to the network.
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Pages: network first so a new deploy shows up right away; fall back to the cached shell offline.
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(VERSION).then(c => c.put('index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('index.html')),
-    );
-    return;
-  }
-
-  // Everything else: serve from cache, refresh in the background.
+  // Network first for everything (pages, scripts, styles), so every file comes from the same deploy.
+  // The cache is only the offline fallback.
   event.respondWith(
-    caches.match(request).then(cached => {
-      const fresh = fetch(request)
-        .then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(VERSION).then(c => c.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fresh;
-    }),
+    // (A navigation request can't take extra options; the others revalidate with the server.)
+    (request.mode === 'navigate' ? fetch(request) : fetch(request, { cache: 'no-cache' }))
+      .then(res => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then(c => c.put(request.mode === 'navigate' ? 'index.html' : request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(request.mode === 'navigate' ? 'index.html' : request)),
   );
 });

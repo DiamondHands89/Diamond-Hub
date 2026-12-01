@@ -828,7 +828,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .footer__links a:hover { color: var(--text); }
 .footer__legal { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--faint); }
 @media (min-width: 900px) {
-  .footer__inner { grid-template-columns: 2fr 1fr 1fr 1fr; }
+  .footer__inner { grid-template-columns: 2fr 1fr 1fr; }
   .footer__brand { grid-column: auto; }
 }
 
@@ -850,18 +850,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 /* ───────────── Diamond Classroom ───────────── */
-
-.classroom-btn {
-  display: inline-flex; align-items: center; gap: 7px; flex: none; margin-left: auto;
-  height: 38px; padding: 0 14px; border-radius: 999px; font-weight: 600; font-size: 14px;
-  color: var(--muted); background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line);
-  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
-}
-.classroom-btn .icon { color: #ffd77a; }
-.classroom-btn:hover, .classroom-btn.is-active { color: var(--text); border-color: var(--line-2); background: rgba(255, 255, 255, 0.1); }
-.classroom-btn + .topbar__actions { margin-left: 0; }
-@media (max-width: 520px) { .classroom-btn { padding: 0 11px; } .classroom-btn span { display: none; } }
-@media (min-width: 900px) { .classroom-btn { margin-left: 0; } }
 
 .gcard__edu { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #ffd77a; }
 
