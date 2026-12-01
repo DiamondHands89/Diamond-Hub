@@ -326,7 +326,62 @@ function eidolon(p, align) {
   return svg(body, defs, align);
 }
 
-const SCENES = { diamondverse, echolife, lumina, chromachisel, corrupted, eidolon };
+
+// ── Diamond Club Solitaire: emerald-cut cards with faceted gem pips, fanned over midnight velvet ──
+function solitaire(p, align) {
+  const r = rng(17);
+  // Diamond tufting on the velvet table.
+  let tufts = '';
+  for (let y = -60; y < 960; y += 90) for (let x = -60; x < 1680; x += 90) {
+    const ox = (Math.floor(y / 90) % 2) * 45;
+    tufts += `<path d="M${x + ox} ${y}l45 45-45 45-45-45z" fill="none" stroke="#bfe3ff" stroke-opacity=".05" stroke-width="2"/><circle cx="${x + ox}" cy="${y}" r="3" fill="#bfe3ff" opacity=".08"/>`;
+  }
+  // An octagonal "emerald cut" card outline, w×h, with chamfer c.
+  const card = (w, h, ch) => `M${ch} 0H${w - ch}L${w} ${ch}V${h - ch}L${w - ch} ${h}H${ch}L0 ${h - ch}V${ch}Z`;
+  // A faceted gem pip (four-point diamond with light and dark facets).
+  const gem = (x, y, s, c1, c2) => `
+    <g transform="translate(${x} ${y}) scale(${s})">
+      <path d="M0-30L22 0 0 30-22 0z" fill="${c1}"/>
+      <path d="M0-30L22 0H0z" fill="#fff" opacity=".35"/>
+      <path d="M0 30L-22 0H0z" fill="${c2}" opacity=".7"/>
+      <path d="M0-30L-22 0 0 30 22 0z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
+    </g>`;
+  const suits = [
+    ['A', '#ff3b5c', '#8a0b26'], ['K', '#1b1e2e', '#000'], ['Q', '#ff5d7a', '#8a1030'], ['J', '#2a2f45', '#05060a'], ['10', '#ff3b5c', '#8a0b26'],
+  ];
+  const W = 230, H = 320, CH = 34;
+  const cards = suits.map(([rank, c1, c2], i) => {
+    const a = -26 + i * 13, red = i % 2 === 0;
+    const ink = red ? '#c4122f' : '#1b1e2e';
+    return `
+      <g transform="translate(1150 700) rotate(${a}) translate(${-W / 2} ${-H - 170})">
+        <path d="${card(W, H, CH)}" fill="url(#${p}face)" stroke="#f3d48a" stroke-width="3"/>
+        <path d="${card(W - 24, H - 24, CH - 10)}" transform="translate(12 12)" fill="none" stroke="#f3d48a" stroke-opacity=".45" stroke-width="1.5"/>
+        <text x="26" y="58" font-family="Georgia, serif" font-weight="700" font-size="44" fill="${ink}">${rank}</text>
+        ${gem(W / 2, H / 2, 2.2, c1, c2)}
+        ${gem(36, 92, 0.7, c1, c2)}
+      </g>`;
+  }).join('');
+  let sparks = '';
+  for (let i = 0; i < 26; i++) {
+    const a = r() * Math.PI * 2, d = 300 + r() * 320;
+    sparks += sparkle(f(1150 + Math.cos(a) * d), f(400 + Math.sin(a) * d * 0.6), f(0.25 + r() * 0.45), i % 3 ? '#bfe3ff' : '#f3d48a', f(0.4 + r() * 0.5));
+  }
+  const defs = `
+    <radialGradient id="${p}bg" cx=".72" cy=".45" r=".8"><stop offset="0" stop-color="#1a2546"/><stop offset=".55" stop-color="#0b1026"/><stop offset="1" stop-color="#070a14"/></radialGradient>
+    <linearGradient id="${p}face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef4ff"/><stop offset="1" stop-color="#d7e6ff"/></linearGradient>
+    <radialGradient id="${p}glow"><stop offset="0" stop-color="#bfe3ff" stop-opacity=".35"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/></radialGradient>`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    ${tufts}
+    <circle cx="1150" cy="380" r="460" fill="url(#${p}glow)"/>
+    <path d="M760 830 L1150 120 L1540 830" fill="none" stroke="#bfe3ff" stroke-opacity=".08" stroke-width="80"/>
+    ${cards}
+    ${sparks}`;
+  return svg(body, defs, align);
+}
+
+const SCENES = { diamondverse, echolife, lumina, chromachisel, solitaire, corrupted, eidolon };
 
 export function gameArt(game, align = 'xMidYMid') {
   const draw = SCENES[game.art];

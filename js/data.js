@@ -27,7 +27,7 @@ export const CATEGORIES = [
     icon: 'gamepad',
     title: 'Gaming',
     blurb: 'Original games built by Diamond Hands Development. Playable titles open right in your browser.',
-    filters: ['Puzzle', 'RPG', 'Shooter', 'Fighting', 'Action', 'Adventure', 'Simulation', 'Strategy'],
+    filters: ['Puzzle', 'Card', 'RPG', 'Shooter', 'Fighting', 'Action', 'Adventure', 'Simulation', 'Strategy'],
     statusFilter: true,
     itemNoun: ['game', 'games'],
     emptyTitle: 'New games are in the forge',
@@ -139,6 +139,25 @@ const GAMES = [
     ],
   },
   {
+    id: 'diamond-club-solitaire',
+    title: 'Diamond Club Solitaire',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Solitaire/',
+    genres: ['Card', 'Puzzle'],
+    platforms: ['Web', 'Mobile'],
+    art: 'solitaire',
+    accent: '#bfe3ff',
+    tagline: 'Diamond-cut Klondike. Every deal winnable.',
+    description:
+      'Klondike solitaire with cards cut like gemstones: ruby hearts, red-diamond diamonds, black-diamond spades and onyx clubs, on a table of diamond-tufted velvet. A built-in solver proves deals winnable, powers its hints, and can rewind you to the last position that can still be won.',
+    highlights: [
+      'Winnable-deals-only mode, backed by a solver that proved thousands of deals',
+      'Solver-backed hints, a Rewind to the last winnable position, and a Jeweler\'s Loupe',
+      'A Daily Diamond deal for everyone, with a monthly gem calendar',
+      'Draw 1 or Draw 3, a vault of card backs and tables, and procedural crystal sounds',
+    ],
+  },
+  {
     id: 'echo-life',
     title: 'Echo Life',
     status: 'playable',
@@ -204,7 +223,7 @@ export const CATALOG = {
 };
 
 // Order of the rotating banner on the home page.
-export const FEATURED = ['the-diamond-verse', 'chroma-chisel', 'lumina', 'echo-life', 'corrupted-worlds'];
+export const FEATURED = ['the-diamond-verse', 'chroma-chisel', 'diamond-club-solitaire', 'lumina', 'echo-life', 'corrupted-worlds'];
 
 export const findGame = id => GAMES.find(g => g.id === id);
 export const findCategory = id => CATEGORIES.find(c => c.id === id);

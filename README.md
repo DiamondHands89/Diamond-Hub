@@ -23,7 +23,7 @@ Bump `VERSION` in `sw.js` on each deploy so returning visitors get the new files
 
 | Section | Today |
 | --- | --- |
-| **Gaming** | The Diamond Verse, Lumina, Chroma Chisel and Echo Life (playable: clicking one opens its GitHub Pages site), Corrupted Worlds (coming soon) and Eidolon Front (in development). Filters: Puzzle, RPG, Shooter, Fighting, Action, Adventure, Simulation, Strategy, plus All / Play now / Coming soon. |
+| **Gaming** | The Diamond Verse, Lumina, Chroma Chisel, Diamond Club Solitaire and Echo Life (playable: clicking one opens its GitHub Pages site), Corrupted Worlds (coming soon) and Eidolon Front (in development). Filters: Puzzle, Card, RPG, Shooter, Fighting, Action, Adventure, Simulation, Strategy, plus All / Play now / Coming soon. |
 | **Movies** | Empty, with the filters Comedy, Sitcom, Romance, Drama, Horror, Sci-Fi, Action. |
 | **Shows** | Empty, with the same filters as Movies. |
 | **Education** | 64 semester courses: a full K–12 core (English, math, science and social studies for every grade), the high school diploma requirements, electives (Web Development, U.S. Law, Anatomy and Physiology, Psychology, Business) and SAT and ACT prep. See [Education](#education) below. |
