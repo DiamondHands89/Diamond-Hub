@@ -137,15 +137,14 @@ terms), and whether Agent Diamond Hands is allowed, hints only, or off. The tuto
 setting for enrolled students.
 
 **Test mode:** subscriptions, enrollments, contracts, tutoring requests and teacher drafts are saved in
-the browser so the whole flow can be tried. To launch for real, the marketplace needs a backend:
+the browser so the whole flow can be tried.
 
-- Accounts for families, students and teachers, with parent-managed accounts for students under 13 (COPPA).
-- Teacher onboarding: identity verification, background checks, credential verification, child-safety training.
-- Payments: Stripe Billing for subscriptions and Stripe Connect for paying teachers their tutoring
-  earnings; a rule for how class teachers are paid from subscription revenue.
-- Scheduling, video classes, on-platform messaging that parents can see, and e-signature records
-  for parent contracts.
-- Seat counts, waitlists and enrollment checks enforced on the server.
+**The real backend is built but not live.** Accounts, teacher verification, payments and payouts,
+enrollment with seat limits and waitlists, class calendars and video, and parent-visible messaging
+are in `supabase/` (database) and `netlify/` (server API), with a browser client in `js/backend.js`.
+Each service stays off until its keys are added. Read **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**
+for how it fits together, the compliance requirements, and the launch checklist. Tests:
+`npm test` (server) and `npm run test:db` (database).
 
 ## Ads: `js/ads.js`
 
@@ -193,7 +192,11 @@ js/edu/content/        fully written courses (lessons, quizzes, assignments, tes
 js/edu/voice.js        the read-aloud instructor
 js/edu/tutor.js        Agent Diamond Hands, the AI tutor (chat panel and offline mode)
 js/edu/progress.js     progress and grades, saved in the browser
-netlify/functions/     the AI tutor's server function (Netlify)
+netlify/functions/     server functions: the AI tutor, the Diamond Classroom API and webhooks
+netlify/lib/           shared server code: config, rules, services, API routes
+supabase/              database schema, access rules and database tests
+js/backend.js          browser client for sign-in and the API (off until launch)
+docs/ARCHITECTURE.md   how the backend works, compliance, launch checklist
 css/education.css      education styling
 sw.js                  offline support / install
 manifest.webmanifest   PWA manifest

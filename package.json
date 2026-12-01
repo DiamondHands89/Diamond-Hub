@@ -1,9 +1,18 @@
 {
   "name": "diamond-hub",
   "private": true,
-  "description": "Diamond Hub by Diamond Hands Development. The site itself needs no build; this file only lists what the AI tutor's server function uses.",
+  "description": "Diamond Hub by Diamond Hands Development. The site itself needs no build; these packages are for the server functions in netlify/ (AI tutor and the Diamond Classroom API).",
   "type": "module",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0"
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "stripe": "^23.2.0"
+  },
+  "scripts": {
+    "test": "node --test tests/backend/*.test.mjs",
+    "test:db": "bash supabase/tests/run.sh"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
