@@ -142,6 +142,25 @@ const GAMES = [
     ],
   },
   {
+    id: 'doggydoku',
+    title: 'DoggyDoku',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/DoggyDoku/',
+    genres: ['Puzzle'],
+    platforms: ['Web', 'Mobile'],
+    art: 'doggydoku',
+    accent: '#ff9ccf',
+    tagline: 'One dog per yard. No touching!',
+    description:
+      'A cosy logic puzzle. Place one dog in every row, every column and every coloured yard, and keep them apart: dogs can’t touch, not even corner to corner. Every board has exactly one answer and can be solved by logic alone, but a dog in the wrong spot costs one of your three lives. Fetch, Sniff, Dig and Rewind power-ups help when you’re stuck, and a Daily Walk leaderboard and a Squirrel Chase mini game earn more.',
+    highlights: [
+      'Hundreds of boards from 5×5 to 10×10, every one solvable without guessing',
+      'Daily Walk: one puzzle for everyone, a leaderboard, and power-up prizes for the top placers',
+      'Squirrel Chase, a one-tap runner that earns power-ups',
+      'Ten dogs drawn in code and seven colourways, including a colour-blind-friendly one',
+    ],
+  },
+  {
     id: 'diamond-club-solitaire',
     title: 'Diamond Club Solitaire',
     status: 'playable',
@@ -331,7 +350,7 @@ export const CATALOG = {
 };
 
 // Order of the rotating banner on the home page.
-export const FEATURED = ['the-diamond-verse', 'digit-dash', 'chroma-chisel', 'diamond-club-solitaire', 'lumina', 'we-the-players', 'echo-life', 'corrupted-worlds'];
+export const FEATURED = ['the-diamond-verse', 'digit-dash', 'chroma-chisel', 'doggydoku', 'diamond-club-solitaire', 'lumina', 'we-the-players', 'echo-life', 'corrupted-worlds'];
 
 export const findGame = id => GAMES.find(g => g.id === id);
 export const findCategory = id => CATEGORIES.find(c => c.id === id);
