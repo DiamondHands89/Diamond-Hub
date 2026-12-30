@@ -1,6 +1,6 @@
 // Diamond Hub service worker: makes the hub installable and lets it open offline.
 // Bump VERSION whenever you deploy so visitors pick up the new files.
-const VERSION = 'diamond-hub-v9';
+const VERSION = 'diamond-hub-v10';
 
 const SHELL = [
   './',

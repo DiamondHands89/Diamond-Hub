@@ -715,7 +715,55 @@ function warriorlegacy(p, align) {
   return svg(body, defs, align);
 }
 
-const SCENES = { diamondverse, echolife, lumina, chromachisel, doggydoku, solitaire, corrupted, eidolon, digitdash, pathfinder, conceptvault, wordsmith, wetheplayers, warriorlegacy };
+// ── Hollow Gale: a courier on a harbour ledge at dusk, facing a bell-headed automaton ──
+function hollowgale(p, align) {
+  const r = rng(47);
+  const bell = (x, y, k, body, trim, eye) => `<g transform="translate(${x} ${y}) scale(${k})">
+      <circle cy="100" r="22" fill="${trim}"/><path d="M-100 80C-62 40-78-90 0-100 78-90 62 40 100 80z" fill="${body}"/>
+      <ellipse cx="-34" cy="-24" rx="11" ry="42" transform="rotate(8 -34 -24)" fill="#fff" opacity=".28"/>
+      <rect x="-106" y="66" width="212" height="25" rx="10" fill="${trim}"/><rect x="-20" y="-126" width="40" height="34" rx="9" fill="${trim}"/>
+      ${eye ? `<rect x="-68" y="-14" width="76" height="26" rx="13" fill="${eye}"/>` : ''}</g>`;
+  const crane = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-14" y="-420" width="28" height="600" fill="${c}"/><rect x="-100" y="-430" width="340" height="26" fill="${c}"/><path d="M-14-430 0-520 14-430z" fill="${c}"/><rect x="206" y="-410" width="4" height="150" fill="${c}"/>${bell(208, -228, 0.32, c, c)}</g>`;
+  let grass = '';
+  for (let i = 0; i < 34; i++) { const x = f(620 + r() * 980), h = f(16 + r() * 20); grass += `<path d="M${x} 704q2-${h} 12-${h}M${x} 704q-2-${h} -10-${h}"/>`; }
+  const defs = `
+    <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5563"/><stop offset=".5" stop-color="#d98b75"/><stop offset=".85" stop-color="#ffdda6"/></linearGradient>
+    ${glowFilter(`${p}soft`, 14)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}sky)"/>
+    <circle cx="1130" cy="500" r="330" fill="#fff0c4" opacity=".12"/><circle cx="1130" cy="500" r="235" fill="#fff0c4" opacity=".18"/><circle cx="1130" cy="500" r="150" fill="#fff0c4"/>
+    <g fill="#f3c3b0" opacity=".5"><rect x="180" y="170" width="330" height="30" rx="15"/><rect x="250" y="150" width="150" height="40" rx="20"/><rect x="1240" y="130" width="280" height="28" rx="14"/><rect x="1300" y="111" width="130" height="38" rx="19"/></g>
+    <g opacity=".75">${crane(560, 640, 0.7, '#c98676')}${crane(1440, 620, 0.75, '#c98676')}</g>
+    ${crane(260, 720, 1, '#83586a')}${crane(1300, 740, 0.95, '#83586a')}
+    <path d="M0 700q200-50 420-20t420 10 420-20 340 20v210H0z" fill="#54465c"/>
+    <path d="M600 704h1000v196H600z" fill="#2d3442"/><path d="M600 704h1000v16l-60 8-70-6-80 9-90-8-70 7-90-8-80 8-90-7-80 8-90-8-70 7-60-7-70 5z" fill="#b9743f"/><rect x="600" y="700" width="1000" height="9" fill="#e0a95c"/>
+    <path d="M0 790h600v110H0z" fill="#4fa89d"/><path d="M0 790q75-16 150 0t150 0 150 0 150 0" fill="none" stroke="#b5e2d8" stroke-width="5"/>
+    <g fill="none" stroke="#e0a95c" stroke-width="4" stroke-linecap="round">${grass}</g>
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M935 505C870 535 800 540 730 600L770 665C840 650 890 610 940 560z" fill="#ffb35c"/><path d="M730 600l40 65" stroke="#c8593f" stroke-width="10"/>
+      <path d="M940 595l-42 48-22 52" stroke="#33263c" stroke-width="28"/><path d="M945 595l46 46-4 54" stroke="#40304a" stroke-width="30"/>
+      <path d="M872 698h26M982 698h28" stroke="#8a4a2e" stroke-width="24"/>
+      <path d="M942 585l10-75" stroke="#1f7f7b" stroke-width="54"/><path d="M914 580h56" stroke="#d9a441" stroke-width="10"/>
+      <path d="M934 488h40" stroke="#ff6f4f" stroke-width="24"/>
+    </g>
+    <path d="M912 480c-16-58 12-92 46-90 40 0 46 40 32 90z" fill="#f6e3c2"/><ellipse cx="968" cy="446" rx="23" ry="27" fill="#a9674a"/>
+    <rect x="938" y="421" width="58" height="27" rx="13" fill="#d9a441"/><rect x="957" y="426" width="33" height="17" rx="8" fill="#ff8f5f"/>
+    <rect x="1026" y="512" width="86" height="28" rx="7" fill="#d9a441"/><rect x="1104" y="516" width="42" height="16" rx="4" fill="#3b3f4d"/><path d="M1030 536h28l-8 40h-28z" fill="#8a4f2d"/><circle cx="1058" cy="504" r="14" fill="#ffd98a"/>
+    <path d="M955 520l38 34 46-12" fill="none" stroke="#1f7f7b" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1041" cy="542" r="14" fill="#6b3823"/>
+    <circle cx="1160" cy="524" r="34" fill="#ffd98a" opacity=".6" filter="url(#${p}soft)"/>${sparkle(1160, 524, 1.2, '#fff3d0')}
+    <path d="M1185 524h90" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M1420 590l-34 52 6 54M1424 590l40 48 2 58" stroke="#c2703d" stroke-width="19"/><path d="M1376 698h26M1452 698h26" stroke="#c2703d" stroke-width="16"/>
+      <path d="M1384 486q-8 62 20 112h36q28-50 20-112-38-16-76 0z" fill="#d6c9b0"/><path d="M1386 530q36 16 74 0" stroke="#c2703d" stroke-width="8"/>
+      <path d="M1408 512l-42 38-34-14" stroke="#c2703d" stroke-width="19"/>
+    </g>
+    <rect x="1292" y="522" width="84" height="26" rx="7" fill="#3b3f4d"/><rect x="1236" y="527" width="62" height="13" rx="4" fill="#8fa3ad"/><circle cx="1420" cy="508" r="17" fill="#efe0c4"/>
+    ${bell(1420, 420, 0.56, '#efe0c4', '#c2703d', '#ff4f3f')}
+    ${[[700, 260], [860, 200], [1240, 330], [1500, 300], [1020, 250]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff0c4" opacity=".7"/>`).join('')}`;
+  return svg(body, defs, align);
+}
+
+const SCENES = { diamondverse, echolife, lumina, chromachisel, doggydoku, solitaire, corrupted, eidolon, digitdash, pathfinder, conceptvault, wordsmith, wetheplayers, hollowgale, warriorlegacy };
 
 export function gameArt(game, align = 'xMidYMid') {
   const draw = SCENES[game.art];
