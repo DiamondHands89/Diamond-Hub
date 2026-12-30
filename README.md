@@ -23,7 +23,7 @@ Bump `VERSION` in `sw.js` on each deploy so returning visitors get the new files
 
 | Section | Today |
 | --- | --- |
-| **Gaming** | The Diamond Verse, Lumina, Chroma Chisel, Diamond Club Solitaire and Echo Life, plus five learning games: Digit Dash, Problem Pathfinder, Concept Vault, Wordsmith and We the Players (playable: clicking one opens its GitHub Pages site), Corrupted Worlds (coming soon) and Eidolon Front (in development). Filters: Learning, Puzzle, Card, RPG, Shooter, Fighting, Action, Adventure, Simulation, Strategy, plus All / Play now / Coming soon. |
+| **Gaming** | The Diamond Verse, Warrior Legacy, Lumina, Chroma Chisel, Diamond Club Solitaire and Echo Life, plus five learning games: Digit Dash, Problem Pathfinder, Concept Vault, Wordsmith and We the Players (playable: clicking one opens its GitHub Pages site), Corrupted Worlds (coming soon) and Eidolon Front (in development). Filters: Learning, Puzzle, Card, RPG, Shooter, Fighting, Action, Adventure, Simulation, Strategy, plus All / Play now / Coming soon. |
 | **Diamond Classroom** | Real teachers (`#/teachers`, plans at `#/classroom/plans`) and Classroom Credits (`#/classroom`): students earn Classroom Credits in the learning games and send them to their teacher; teachers create classes and see rosters. See below. |
 | **Movies** | Empty, with the filters Comedy, Sitcom, Romance, Drama, Horror, Sci-Fi, Action. |
 | **Shows** | Empty, with the same filters as Movies. |

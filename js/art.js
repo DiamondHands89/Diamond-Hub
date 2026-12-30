@@ -668,7 +668,54 @@ function wetheplayers(p, align) {
   return svg(body, defs, align);
 }
 
-const SCENES = { diamondverse, echolife, lumina, chromachisel, doggydoku, solitaire, corrupted, eidolon, digitdash, pathfinder, conceptvault, wordsmith, wetheplayers };
+// ── Warrior Legacy: a lone bearer in the red Mantle, facing a low sun over a field of broken shields ──
+function warriorlegacy(p, align) {
+  const r = rng(23);
+  const cx = 1150;
+  let field = '';
+  for (let i = 0; i < 34; i++) {
+    const d = r(), x = r() * 1600, y = 655 + d * 215, k = 0.35 + d * 1.1;
+    if (Math.abs(x - cx) < 150) continue;
+    field += r() > 0.45
+      ? `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(r() * 70 - 35)}) scale(${f(k)})"><path d="M-34-40h50l-10 22 28-6v28C34 34 16 50 0 58-18 50-34 34-34 4z" fill="#1b0d12"/><path d="M-34-40h50" stroke="#ff9a5c" stroke-width="3" opacity=".6"/></g>`
+      : `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(r() * 36 - 18)}) scale(${f(k)})"><path d="M-4 40V-70h-16v-8h16v-30h8v30h16v8H4V40z" fill="#1b0d12"/><path d="M4-68V30" stroke="#ff9a5c" stroke-width="2" opacity=".5"/></g>`;
+  }
+  let embers = '';
+  for (let i = 0; i < 60; i++) embers += `<circle cx="${f(500 + r() * 1100)}" cy="${f(120 + r() * 700)}" r="${f(1 + r() * 3)}" fill="#ffb56b" opacity="${f(0.2 + r() * 0.7)}"/>`;
+  // The Mantle's threads, one for each voice in the choir.
+  const threads = ['#ffd97a', '#ff8a4c', '#6fe0b0', '#c79bff', '#7fc4ff', '#ff9ccf']
+    .map((c, i) => `<path d="M${cx - 30} ${372 + i * 14}C${900 - i * 12} ${330 + i * 34} ${790 - i * 26} ${520 - i * 30} ${600 - i * 34} ${330 + i * 46}" stroke="${c}"/>`).join('');
+  const defs = `
+    <linearGradient id="${p}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#170a1c"/><stop offset=".45" stop-color="#5c1a2b"/><stop offset=".75" stop-color="#d8512f"/><stop offset="1" stop-color="#ffb15e"/></linearGradient>
+    <radialGradient id="${p}sun"><stop offset="0" stop-color="#fff3cf"/><stop offset=".4" stop-color="#ffc56e" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${p}cloak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6248"/><stop offset=".5" stop-color="#c22a24"/><stop offset="1" stop-color="#6b1118"/></linearGradient>
+    ${glowFilter(`${p}blur`, 7)}`;
+  const body = `
+    <rect width="1600" height="900" fill="url(#${p}bg)"/>
+    ${stars(r, 70, { h: 330, max: 1.3, op: 0.6 })}
+    <circle cx="${cx}" cy="430" r="400" fill="url(#${p}sun)"/>
+    <path d="M0 610L170 500 300 570 470 430 640 580 800 520 960 600 1300 590 1420 480 1600 570V900H0z" fill="#5a1a2a" opacity=".75"/>
+    <path d="M0 660C300 610 700 650 1000 640S1450 610 1600 650V900H0z" fill="#2c1018"/>
+    ${field}
+    <g fill="none" stroke-width="4" stroke-linecap="round"><g filter="url(#${p}blur)" opacity=".8">${threads}</g><g opacity=".9">${threads}</g></g>
+    <g>
+      <path d="M1112 560l-14 200h40l16-150 18 150h40l-16-200z" fill="#1a0d13"/>
+      <path d="M1108 352c-10-30 84-30 84 0l26 110-12 120h-112l-12-120z" fill="#24131a"/>
+      <path d="M1192 362c26 6 36 40 44 78l26 64-22 12-38-66z" fill="#24131a"/>
+      <path d="M1244 492l14 8 92 236-8 22-16-16z" fill="#f3e7d8"/><path d="M1226 512l44-20 6 12-44 20z" fill="#d9a24a"/>
+      <path d="M1100 352c30 22 74 22 104 0l18 96c-8 70 4 130 26 190-40-14-60 18-92 10-40-10-60 30-112 14-54-16-96 26-170 2 60-40 120-90 154-166 22-50 44-100 72-146z" fill="url(#${p}cloak)"/>
+      <path d="M1112 372c-20 90-60 190-150 268M1150 378c-6 100-20 180-60 258M1186 370c10 90 8 180 14 264" fill="none" stroke="#5a0d14" stroke-width="5" opacity=".55"/>
+      <path d="M1096 356c30-26 82-26 112 0-24 30-88 30-112 0z" fill="#e8503c"/>
+      <circle cx="1151" cy="302" r="33" fill="#2a161c"/>
+      <path d="M1112 316l-14-22 18 2-10-30 22 14 6-32 20 20 22-18 2 28 24-8-12 26 14 10-18 10-6 20c-20 10-44 10-60-2z" fill="#1a0d13"/>
+      <path d="M1186 292l16-12M1208 372l14 78" stroke="#ffd28a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    </g>
+    <path d="M0 800C400 750 900 790 1600 760V900H0z" fill="#12080d" opacity=".9"/>
+    ${embers}`;
+  return svg(body, defs, align);
+}
+
+const SCENES = { diamondverse, echolife, lumina, chromachisel, doggydoku, solitaire, corrupted, eidolon, digitdash, pathfinder, conceptvault, wordsmith, wetheplayers, warriorlegacy };
 
 export function gameArt(game, align = 'xMidYMid') {
   const draw = SCENES[game.art];

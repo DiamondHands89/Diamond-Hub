@@ -104,6 +104,25 @@ const GAMES = [
     ],
   },
   {
+    id: 'warrior-legacy',
+    title: 'Warrior Legacy',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Warrior-Legacy/',
+    genres: ['RPG', 'Action', 'Adventure'],
+    platforms: ['Web', 'Mobile'],
+    art: 'warriorlegacy',
+    accent: '#ff7a5c',
+    tagline: 'Nobody finds the Mantle on purpose.',
+    description:
+      'An open-world action RPG with anime-scale combat. You are nobody in particular until you put on a red Mantle full of voices, the choir of everyone who wore it before you. Block, parry and evade in real time, gather companions who grow with you or turn on you, and make choices that are rarely just good or evil. The Prologue and Act One are playable now, with more of the story on the way.',
+    highlights: [
+      'Real-time blocking, parrying and evading, with lock-on and shots you can send back',
+      'Six classes, 72 skills, awakenings and levels from 1 to 999',
+      'Companions who remember what you do, and may leave or betray you',
+      'Seven open regions with villages, dungeons and 13 side quests',
+    ],
+  },
+  {
     id: 'lumina',
     title: 'Lumina',
     status: 'playable',
@@ -350,7 +369,7 @@ export const CATALOG = {
 };
 
 // Order of the rotating banner on the home page.
-export const FEATURED = ['the-diamond-verse', 'digit-dash', 'chroma-chisel', 'doggydoku', 'diamond-club-solitaire', 'lumina', 'we-the-players', 'echo-life', 'corrupted-worlds'];
+export const FEATURED = ['the-diamond-verse', 'warrior-legacy', 'digit-dash', 'chroma-chisel', 'doggydoku', 'diamond-club-solitaire', 'lumina', 'we-the-players', 'echo-life', 'corrupted-worlds'];
 
 export const findGame = id => GAMES.find(g => g.id === id);
 export const findCategory = id => CATEGORIES.find(c => c.id === id);
