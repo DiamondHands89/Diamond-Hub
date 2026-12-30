@@ -199,6 +199,25 @@ const GAMES = [
     ],
   },
   {
+    id: 'hollow-gale',
+    title: 'Hollow Gale',
+    status: 'playable',
+    url: 'https://diamondhands89.github.io/Plasma-Rush/',
+    genres: ['Shooter', 'Action'],
+    platforms: ['Web', 'Mobile'],
+    art: 'hollowgale',
+    accent: '#ffb35c',
+    tagline: 'The bells that calmed the storms have started ringing wrong.',
+    description:
+      'A side-scrolling run-and-gun. You are Juniper Vane, a storm courier with a kite-cloak, fighting through machines with bells for heads to reach the tower that commands them. Dash through gunfire, glide on updrafts, slow the world to line up a shot, and spend the cinders you salvage on new weapons and upgrades.',
+    highlights: [
+      '25 missions across five acts, each ending in a boss',
+      '19 weapons to earn, from a lamp-lighter\'s pistol to bottled daylight, each with its own upgrades',
+      'Eight character stats, three difficulties and three stars to chase per mission',
+      'Stormwatch, an endless survival mode for every act',
+    ],
+  },
+  {
     id: 'digit-dash',
     title: 'Digit Dash',
     status: 'playable',
