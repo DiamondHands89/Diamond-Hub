@@ -668,7 +668,7 @@ function wetheplayers(p, align) {
   return svg(body, defs, align);
 }
 
-// ── Warrior Legacy: a lone bearer in the red Mantle, facing a low sun over a field of broken shields ──
+// ── Warrior Legacy: a lone bearer facing a low sun over a field of broken shields, with the Mantle glowing on a raised forearm ──
 function warriorlegacy(p, align) {
   const r = rng(23);
   const cx = 1150;
@@ -682,13 +682,15 @@ function warriorlegacy(p, align) {
   }
   let embers = '';
   for (let i = 0; i < 60; i++) embers += `<circle cx="${f(500 + r() * 1100)}" cy="${f(120 + r() * 700)}" r="${f(1 + r() * 3)}" fill="#ffb56b" opacity="${f(0.2 + r() * 0.7)}"/>`;
-  // The Mantle's threads, one for each voice in the choir.
-  const threads = ['#ffd97a', '#ff8a4c', '#6fe0b0', '#c79bff', '#7fc4ff', '#ff9ccf']
-    .map((c, i) => `<path d="M${cx - 30} ${372 + i * 14}C${900 - i * 12} ${330 + i * 34} ${790 - i * 26} ${520 - i * 30} ${600 - i * 34} ${330 + i * 46}" stroke="${c}"/>`).join('');
+  // The Mantle: six fine lines tied in a knot around an empty middle, engraved in the forearm. One thread rises from it for each voice in the choir.
+  const mx = 1262, my = 268, hues = ['#ffd97a', '#ff8a4c', '#6fe0b0', '#c79bff', '#7fc4ff', '#ff9ccf'];
+  const threads = hues.map((c, i) => `<path d="M${mx + 4} ${my + 72}C${1120 - i * 46} ${120 + i * 8} ${930 - i * 40} ${330 - i * 44} ${600 - i * 34} ${190 + i * 62}" stroke="${c}"/>`).join('');
+  const knot = Array.from({ length: 6 }, (_, i) => `<ellipse cx="0" cy="-9" rx="6.5" ry="12.5" transform="rotate(${i * 60})"/>`).join('');
   const defs = `
     <linearGradient id="${p}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#170a1c"/><stop offset=".45" stop-color="#5c1a2b"/><stop offset=".75" stop-color="#d8512f"/><stop offset="1" stop-color="#ffb15e"/></linearGradient>
     <radialGradient id="${p}sun"><stop offset="0" stop-color="#fff3cf"/><stop offset=".4" stop-color="#ffc56e" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></radialGradient>
-    <linearGradient id="${p}cloak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6248"/><stop offset=".5" stop-color="#c22a24"/><stop offset="1" stop-color="#6b1118"/></linearGradient>
+    <radialGradient id="${p}mark"><stop offset="0" stop-color="#fff0d0"/><stop offset=".3" stop-color="#ff7a4c" stop-opacity=".85"/><stop offset="1" stop-color="#ff4a2c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${p}coat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3c2230"/><stop offset=".6" stop-color="#2a1722"/><stop offset="1" stop-color="#4a2a30"/></linearGradient>
     ${glowFilter(`${p}blur`, 7)}`;
   const body = `
     <rect width="1600" height="900" fill="url(#${p}bg)"/>
@@ -699,17 +701,20 @@ function warriorlegacy(p, align) {
     ${field}
     <g fill="none" stroke-width="4" stroke-linecap="round"><g filter="url(#${p}blur)" opacity=".8">${threads}</g><g opacity=".9">${threads}</g></g>
     <g>
-      <path d="M1112 560l-14 200h40l16-150 18 150h40l-16-200z" fill="#1a0d13"/>
-      <path d="M1108 352c-10-30 84-30 84 0l26 110-12 120h-112l-12-120z" fill="#24131a"/>
-      <path d="M1192 362c26 6 36 40 44 78l26 64-22 12-38-66z" fill="#24131a"/>
-      <path d="M1244 492l14 8 92 236-8 22-16-16z" fill="#f3e7d8"/><path d="M1226 512l44-20 6 12-44 20z" fill="#d9a24a"/>
-      <path d="M1100 352c30 22 74 22 104 0l18 96c-8 70 4 130 26 190-40-14-60 18-92 10-40-10-60 30-112 14-54-16-96 26-170 2 60-40 120-90 154-166 22-50 44-100 72-146z" fill="url(#${p}cloak)"/>
-      <path d="M1112 372c-20 90-60 190-150 268M1150 378c-6 100-20 180-60 258M1186 370c10 90 8 180 14 264" fill="none" stroke="#5a0d14" stroke-width="5" opacity=".55"/>
-      <path d="M1096 356c30-26 82-26 112 0-24 30-88 30-112 0z" fill="#e8503c"/>
-      <circle cx="1151" cy="302" r="33" fill="#2a161c"/>
-      <path d="M1112 316l-14-22 18 2-10-30 22 14 6-32 20 20 22-18 2 28 24-8-12 26 14 10-18 10-6 20c-20 10-44 10-60-2z" fill="#1a0d13"/>
-      <path d="M1186 292l16-12M1208 372l14 78" stroke="#ffd28a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+      <path d="M1114 560l-16 200h42l16-150 18 150h42l-18-200z" fill="#1a0d13"/><path d="M1096 742h46v22h-58zM1172 742h44l12 22h-54z" fill="#120810"/>
+      <path d="M1098 366c-24 6-36 36-42 76l-16 92 6 66 24-2 2-62 30-84z" fill="#33202a"/><path d="M1042 590l26-4 4 34-14 12-16-10z" fill="#8a5038"/>
+      <path d="M1052 604l14 6-66 170-14-6z" fill="#f3e7d8"/><path d="M1032 588l46 20-5 12-46-20z" fill="#d9a24a"/>
+      <path d="M1096 368c4-18 34-26 56-26s52 8 56 26l6 72-14 88 34 150c-28 16-54 20-82 18-28 2-54-2-82-18l34-150-14-88z" fill="url(#${p}coat)"/>
+      <path d="M1152 350v342M1104 528h96" fill="none" stroke="#150a10" stroke-width="4" opacity=".7"/><path d="M1102 520h100v15h-100z" fill="#7a4a2c"/><rect x="1143" y="516" width="18" height="22" rx="3" fill="#d9a24a"/>
+      <path d="M1196 352c22-2 38 8 48 24l26 34-22 28-46-30z" fill="#4a2a30"/><path d="M1240 372l34 40-26 26-20-20z" fill="#3c2230"/>
+      <path d="M1244 418c-8-10-8-20-4-34l14-96c2-10 34-10 38 0l-2 96c-2 24-14 46-28 46-8 0-14-6-18-12z" fill="#a8633f"/><path d="M1284 290l-4 92c-2 18-8 32-16 38" fill="none" stroke="#ffc48a" stroke-width="5" opacity=".75" stroke-linecap="round"/>
+      <path d="M1252 294l-7-30c-4-14-3-30 1-42 2-9 12-10 14-3 2-10 13-11 15-2 3-8 13-7 14 2 4-5 11-3 12 5 2 14 0 30-5 42l-5 28z" fill="#a8633f"/><path d="M1260 221l1 20M1275 218v21M1289 221l-1 19" stroke="#6e3a26" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M1246 262c-8-4-11-16-7-26 3-6 10-4 11 2l3 20z" fill="#94542f"/><path d="M1298 230c1 12-1 24-5 34" fill="none" stroke="#ffc48a" stroke-width="4" opacity=".75" stroke-linecap="round"/><path d="M1246 402h36l-6 26-26-4z" fill="#6b3c24"/>
+      <path d="M1130 330h44v26c-12 10-32 10-44 0z" fill="#7c4530"/><circle cx="1152" cy="302" r="34" fill="#2a161c"/>
+      <path d="M1113 316l-14-22 18 2-10-30 22 14 6-32 20 20 22-18 2 28 24-8-12 26 14 10-18 10-6 20c-20 10-44 10-60-2z" fill="#1a0d13"/>
+      <path d="M1187 292l16-12M1213 420l-11 92" stroke="#ffd28a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
     </g>
+    <circle cx="${mx + 4}" cy="${my + 72}" r="92" fill="url(#${p}mark)" opacity=".8"/>
+    <g transform="translate(${mx + 4} ${my + 72}) scale(1.05 1.25)" fill="none" stroke="#ff5a34" stroke-width="5" filter="url(#${p}blur)">${knot}</g><g transform="translate(${mx + 4} ${my + 72}) scale(1.05 1.25)" fill="none" stroke="#fff0d2" stroke-width="2.2">${knot}</g>
     <path d="M0 800C400 750 900 790 1600 760V900H0z" fill="#12080d" opacity=".9"/>
     ${embers}`;
   return svg(body, defs, align);
